@@ -1,0 +1,48 @@
+@prefix ko: <https://example.org/knowledgemap/vocab/> .
+@prefix schema: <http://schema.org/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix addrtype: <https://example.org/knowledgemap/concept/address/> .
+@prefix geocode: <https://example.org/knowledgemap/concept/geocode/> .
+@prefix dt: <https://www.datatourisme.fr/ontology/core#> .
+
+ko: a owl:Ontology ;
+ rdfs:label "RUN SENSE 자체 어휘"@ko ;
+ owl:versionInfo "v7 2026-12-06" ;
+ owl:priorVersion "v5 2026-12-01 (GPT 매핑표 v6 변환에 사용)" ;
+ rdfs:comment "길정보 매핑표 v7 기준. 코스·장소·관리기관 관계는 DATAtourisme(dt:isLocatedAt, dt:arrivedAt, dt:hasManagementContact)와 schema.org(schema:itinerary)로 옮겼고, v5의 ko:startPoint·ko:endPoint·ko:waypoints·ko:managementAgency 정의는 삭제했다. 정확히 맞는 표준이 없는 자료 기준일, 경로 원문, 두 가지 개념 체계(주소 유형, 좌표 정확도), links.jsonld 근거 기록 속성만 정의한다. example.org는 공개 서비스가 아닌 식별자 예시 기반이다. 입력 검증은 roadtour_shapes_v7.ttl(SHACL)로 한다."@ko .
+
+# ---- 길정보 JSON-LD ----
+ko:dataReferenceDate a owl:DatatypeProperty ; rdfs:label "자료 기준일"@ko ;
+ rdfs:range xsd:date ; rdfs:subPropertyOf dcterms:date ;
+ rdfs:comment "원천 자료 행이 명시한 정보 기준일(원본 컬럼 데이터기준일자). 다운로드일, 정제일, 수정일로 대체하지 않는다. LOV 후보(edifact-o:referenceDate 등)는 다른 분야 용어라 자체 정의를 유지한다. 길정보 원본 기록과 자전거도로(연결용 정규화본)가 함께 쓴다. 정의역은 두지 않는다(2026-12-06 사용자 결정: rdfs:domain schema:CreativeWork를 두면 RDFS 추론에서 자전거도로도 CreativeWork로 분류되기 때문)."@ko .
+
+ko:routeText a owl:DatatypeProperty ; rdfs:label "경로 원문"@ko ;
+ rdfs:domain dt:Tour ; rdfs:range rdf:langString ; rdfs:subPropertyOf schema:description ;
+ rdfs:comment "원본 컬럼 경로정보의 문자열(정제 R27 값 그대로). 순서가 확실한 코스는 schema:itinerary 목록도 함께 가진다. 목록은 이 원문에서 만든 구조이고, 원문에는 구간 거리·분기 표기가 섞여 있을 수 있다. schema:itinerary는 값이 ItemList·Place라 문자열을 담을 수 없어 자체 정의했다."@ko .
+
+addrtype: a skos:ConceptScheme ; rdfs:label "RUN SENSE 주소 유형"@ko ;
+ rdfs:comment "locn:Address의 dcterms:type 값. 도로명·지번 구분에 맞는 국제 표준 개념이 없어 자체 정의."@ko .
+addrtype:road a skos:Concept ; skos:inScheme addrtype: ; skos:prefLabel "도로명주소"@ko .
+addrtype:lot a skos:Concept ; skos:inScheme addrtype: ; skos:prefLabel "지번주소"@ko .
+
+geocode: a skos:ConceptScheme ; rdfs:label "RUN SENSE 좌표 정확도"@ko ;
+ rdfs:comment "schema:GeoCoordinates의 dcterms:type 값. 좌표가 지점을 얼마나 정확히 가리키는지 구분한다. 판정 순서: approximate → reference → confirmed. 상세 상태(예: 근사(유사 지번))는 좌표 CSV에 남긴다."@ko .
+geocode:confirmed a skos:Concept ; skos:inScheme geocode: ; skos:prefLabel "확인 좌표"@ko ;
+ skos:definition "정제 CSV의 지점 주소(또는 지점명 검색 결과)가 지오코딩 응답과 일치해 얻은 좌표."@ko .
+geocode:reference a skos:Concept ; skos:inScheme geocode: ; skos:prefLabel "기준 장소 좌표"@ko ;
+ skos:definition "주소 칸이 [기준주소: …] 표시를 가진 지점. 지점 자체가 아니라 근처 기준 장소의 좌표."@ko .
+geocode:approximate a skos:Concept ; skos:inScheme geocode: ; skos:prefLabel "근사 좌표"@ko ;
+ skos:definition "정확한 주소 응답이 없어 같은 주소의 장소, 같은 지점명의 다른 행, 범위 표기 중 번지, 유사 지번(규칙 G-11)으로 얻은 근사 좌표. 정제 CSV의 주소 값은 바꾸지 않는다."@ko .
+
+# ---- links.jsonld 근거 기록 (RUN SENSE 네 데이터 JSON-LD 연결 방법) ----
+ko:matchBasis a owl:DatatypeProperty ; rdfs:label "연결 판정 근거"@ko ;
+ rdfs:domain rdf:Statement ; rdfs:range xsd:string ;
+ rdfs:comment "links.jsonld의 연결 트리플을 만든 근거(예: 좌표 → 기상청 DFS 격자 변환, 이름+지번 일치)."@ko .
+ko:coordinateSource a owl:DatatypeProperty ; rdfs:label "좌표 출처"@ko ;
+ rdfs:domain rdf:Statement ; rdfs:range xsd:string ;
+ rdfs:comment "연결 판정에 쓴 좌표의 출처와 상태. 근사 좌표로 만든 연결은 '근사'를 적는다."@ko .

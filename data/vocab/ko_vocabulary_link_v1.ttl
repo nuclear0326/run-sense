@@ -1,0 +1,48 @@
+@prefix ko: <https://example.org/knowledgemap/vocab/> .
+@prefix schema: <http://schema.org/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# RUN SENSE 연결 v1 (2026-12-06)에서 쓰는 ko 속성.
+# 길정보 속성(ko:dataReferenceDate, ko:routeText, ko:matchBasis, ko:coordinateSource)은 길정보 ko_vocabulary_v7.ttl에 정의되어 있다.
+# 공원·자전거 원래 속성은 팀 파일의 이름을 그대로 knowledgemap/vocab 아래로 옮긴 것이다. 뜻풀이는 각 담당자가 확정한다.
+
+# ---- 자전거도로 끝점 (2026-12-06 사용자 결정: Place + 자체 속성)
+ko:startPoint a owl:ObjectProperty ; rdfs:label "기점"@ko ;
+ rdfs:domain schema:Place ; rdfs:range schema:Place ;
+ rdfs:comment "자전거도로의 기점 장소. 어느 값이 기점인지는 팀 원본 CSV의 기점위도·기점경도 칸으로 정한다(최종판 배열 순서는 기점·종점 순서가 아니다). 값 글자는 최종판 JSON-LD 것을 쓴다."@ko .
+ko:endPoint a owl:ObjectProperty ; rdfs:label "종점"@ko ;
+ rdfs:domain schema:Place ; rdfs:range schema:Place ;
+ rdfs:comment "자전거도로의 종점 장소. 만드는 조건은 ko:startPoint와 같다."@ko .
+
+# ---- links 근거 기록
+ko:nearbyPlace a owl:ObjectProperty ; rdfs:label "주변 장소"@ko ;
+ rdfs:domain schema:Place ; rdfs:range schema:Place ;
+ rdfs:comment "두 장소의 대표점 사이 직선거리가 기준(연결 v1: 250m) 이내. 포함·인접을 뜻하지 않으며 거리는 근거 기록의 ko:distanceMetres에 있다. '주변'에 맞는 표준 속성을 찾지 못해 자체 정의(연결 설계서)."@ko .
+ko:distanceMetres a owl:DatatypeProperty ; rdfs:label "거리(m)"@ko ;
+ rdfs:domain rdf:Statement ; rdfs:range xsd:decimal ;
+ rdfs:comment "근거 기록이 가리키는 두 장소 대표점 사이의 직선거리(하버사인, 지구 반지름 6,371,008.8m), 소수 첫째 자리."@ko .
+
+# ---- 공원 원래 속성 (http://127.0.0.1:3333/ko/… 에서 옮김)
+ko:area a owl:DatatypeProperty ; rdfs:label "공원면적"@ko .
+ko:lotAddress a owl:DatatypeProperty ; rdfs:label "소재지지번주소"@ko .
+ko:managedBy a owl:DatatypeProperty ; rdfs:label "관리기관명"@ko .
+ko:playFacilities a owl:DatatypeProperty ; rdfs:label "공원보유시설(유희시설)"@ko .
+ko:sportFacilities a owl:DatatypeProperty ; rdfs:label "공원보유시설(운동시설)"@ko .
+ko:convenienceFacilities a owl:DatatypeProperty ; rdfs:label "공원보유시설(편익시설)"@ko .
+ko:culturalFacilities a owl:DatatypeProperty ; rdfs:label "공원보유시설(교양시설)"@ko .
+ko:otherFacilities a owl:DatatypeProperty ; rdfs:label "공원보유시설(기타시설)"@ko .
+
+# ---- 자전거도로 원래 속성 (https://example.org/ontology/bicycle-road# 에서 옮김)
+ko:startLotAddress a owl:DatatypeProperty ; rdfs:label "기점지번주소"@ko .
+ko:endLotAddress a owl:DatatypeProperty ; rdfs:label "종점지번주소"@ko .
+ko:startRoadAddress a owl:DatatypeProperty ; rdfs:label "기점도로명주소"@ko .
+ko:endRoadAddress a owl:DatatypeProperty ; rdfs:label "종점도로명주소"@ko .
+
+# ---- 자전거도로 속성 이름 정리 (2026-12-06 사용자 결정, 값은 원본 그대로)
+ko:managingDepartment a owl:DatatypeProperty ; rdfs:label "관리 부서"@ko ;
+ rdfs:comment "시설을 맡아 관리하는 기관 안의 부서 이름. 팀 자전거 JSON-LD가 schema:provider에 넣었던 값(관리 부서명)을 옮겼다. 제공기관(schema:provider)과 다르다."@ko .
+# ko:dataReferenceDate(자료 기준일, xsd:date)는 길정보 ko_vocabulary_v7.ttl에 정의되어 있다.
+# 팀 자전거 JSON-LD가 dcterms:modified에 넣었던 데이터기준일자를 이 속성으로 옮겼다(수정일이 아니므로).

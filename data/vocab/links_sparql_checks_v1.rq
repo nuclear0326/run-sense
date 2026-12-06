@@ -1,0 +1,26 @@
+# RUN SENSE links v1 전역 SPARQL 검사. 질의마다 결과가 0행이면 통과. (### 이름 줄로 질의를 나눈다)
+# 2026-12-06 Q4 수정: 처음 질의는 FILTER NOT EXISTS로 '근거 기록이 없는 직접 트리플'을 찾았다. rdflib(첫 실행)와 pyoxigraph(두 번째 실행) 모두
+# 안쪽 패턴(근거 기록 3개 조인)을 직접 트리플마다 다시 맞춰 약 6.7만 × 6.7만 번 비교하느라 끝나지 않았다.
+# 지금 질의는 MINUS: 안쪽을 한 번 계산해 바깥 결과에서 같은 (s, p, o)를 뺀다. 안쪽 변수 s·p·o가 모두 바깥에 있어 NOT EXISTS와 결과가 같다.
+# 안쪽의 'a rdf:Statement'는 뺐다: rdf:subject·predicate·object를 가진 노드는 근거 기록뿐이다(links_shapes_v1의 Statement 형태와 L3 검사로 확인).
+# pyoxigraph로 실행한다(rdflib의 MINUS는 파이썬 이중 반복이라 이 크기에서는 느리다).
+### Q1 주변 연결 근거 기록에 거리가 없음
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ko: <https://example.org/knowledgemap/vocab/>
+SELECT ?st WHERE { ?st a rdf:Statement ; rdf:predicate ko:nearbyPlace . FILTER NOT EXISTS { ?st ko:distanceMetres ?d } }
+### Q2 주변 연결이 아닌 근거 기록에 거리가 있음
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX ko: <https://example.org/knowledgemap/vocab/>
+SELECT ?st WHERE { ?st ko:distanceMetres ?d ; rdf:predicate ?p . FILTER(?p != ko:nearbyPlace) }
+### Q3 근거 기록이 가리키는 트리플이 그래프에 없음
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?st WHERE { ?st a rdf:Statement ; rdf:subject ?s ; rdf:predicate ?p ; rdf:object ?o . FILTER NOT EXISTS { ?s ?p ?o } }
+### Q4 근거 기록이 없는 직접 연결 트리플
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX schema: <http://schema.org/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX ko: <https://example.org/knowledgemap/vocab/>
+SELECT ?s ?p ?o WHERE { VALUES ?p { schema:containedInPlace geo:sfWithin ko:nearbyPlace } ?s ?p ?o . MINUS { ?st rdf:subject ?s ; rdf:predicate ?p ; rdf:object ?o } }
+### Q5 같은 직접 트리플에 근거 기록이 2개 이상
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?s ?p ?o (COUNT(?st) AS ?n) WHERE { ?st a rdf:Statement ; rdf:subject ?s ; rdf:predicate ?p ; rdf:object ?o } GROUP BY ?s ?p ?o HAVING (COUNT(?st) > 1)

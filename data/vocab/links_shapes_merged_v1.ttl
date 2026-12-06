@@ -1,0 +1,41 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ko: <https://example.org/knowledgemap/vocab/> .
+@prefix schema: <http://schema.org/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix wgs84: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix shape: <https://example.org/knowledgemap/shapes/links-v1-merged/> .
+
+# RUN SENSE links v1 — 네 그래프를 합쳐서만 판단할 수 있는 제약.
+# 합칠 그래프: links_v1.ttl + park_link_v1.ttl + bike_link_v1.ttl + roadtour_all_v7.ttl(길정보)
+# 연결의 양 끝이 실제 각 데이터의 노드이고 유형이 맞는지 본다. 추론 없이 실행한다.
+
+shape:RoadParkLink a sh:NodeShape ; sh:targetSubjectsOf schema:containedInPlace ;
+ sh:class schema:Place ;
+ sh:property [ sh:path schema:containedInPlace ; sh:nodeKind sh:IRI ; sh:class schema:Park ; sh:minCount 1 ] .
+
+shape:NearbyLink a sh:NodeShape ; sh:targetSubjectsOf ko:nearbyPlace ;
+ sh:class schema:Place ;
+ sh:property [ sh:path ko:nearbyPlace ; sh:nodeKind sh:IRI ; sh:class schema:Park ; sh:minCount 1 ] ;
+ # 주변 연결의 주어는 자전거도로 끝점(wgs84 좌표를 가진 장소)
+ sh:property [ sh:path wgs84:lat ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path wgs84:long ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# 격자 연결의 주어는 세 데이터 중 하나의 장소(길 끝점·공원은 schema:Place/Park, 자전거 끝점은 schema:Place)
+shape:GridSubject a sh:NodeShape ; sh:targetSubjectsOf geo:sfWithin ;
+ sh:or ( [ sh:class schema:Place ] [ sh:class schema:Park ] ) .
+
+# 좌표·기준일 자료형 (2026-12-06 사용자 결정: 글자는 원본 그대로, 자료형만 붙임)
+shape:BikeEndpoint a sh:NodeShape ; sh:targetObjectsOf ko:startPoint , ko:endPoint ;
+ sh:class schema:Place ;
+ sh:property [ sh:path wgs84:lat ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path wgs84:long ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:ParkCoord a sh:NodeShape ; sh:targetClass schema:Park ;
+ sh:property [ sh:path schema:latitude ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:longitude ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# 길정보 원본 기록과 자전거도로가 함께 쓰는 자료 기준일
+shape:ReferenceDate a sh:NodeShape ; sh:targetSubjectsOf ko:dataReferenceDate ;
+ sh:property [ sh:path ko:dataReferenceDate ; sh:datatype xsd:date ] .

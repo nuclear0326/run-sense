@@ -1,0 +1,49 @@
+name: Publish RUN SENSE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    # 기상청 단기예보 발표(KST 02·05·08·11·14·17·20·23시) 45분 뒤. UTC로 적어도 같은 시각 집합이다.
+    - cron: '45 2,5,8,11,14,17,20,23 * * *'
+concurrency:
+  group: run-sense-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check site inputs
+        run: |
+          test -s site/index.html
+          python3 -m json.tool site/data/index.json > /dev/null
+          python3 -m json.tool config/grids.json > /dev/null
+      - name: Refresh weather
+        id: weather
+        # 실패해도 배포는 계속한다. 이때 저장소에 들어 있는 예보가 그대로 나가고, 화면에는 '갱신 실패'로 표시된다.
+        continue-on-error: true
+        env:
+          KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
+        run: python3 scripts/update_weather.py
+      - name: Record weather status
+        run: python3 scripts/weather_status.py "${{ steps.weather.outcome }}"
+      - name: Check weather JSON-LD
+        run: python3 -m json.tool site/data/weather.jsonld > /dev/null
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

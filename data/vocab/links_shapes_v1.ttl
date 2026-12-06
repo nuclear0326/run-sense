@@ -1,0 +1,37 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ko: <https://example.org/knowledgemap/vocab/> .
+@prefix schema: <http://schema.org/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix shape: <https://example.org/knowledgemap/shapes/links-v1/> .
+
+# RUN SENSE links v1 단독 검사 (links_v1.ttl 하나만 읽어서 판단할 수 있는 제약).
+# 대상 노드가 다른 파일의 공원·장소인지는 links_shapes_merged_v1.ttl(네 그래프 합침)에서 검사한다.
+# 추론 없이 실행한다(inference none).
+# 그래프 전체를 한 번에 보는 검사(거리는 주변 연결에만, 근거 기록이 가리키는 트리플 존재, 직접 트리플–근거 기록 1:1)는
+# 초점 노드 6.6만 개에 SPARQL 제약을 하나씩 돌리지 않도록 links_sparql_checks_v1.rq의 전역 질의로 검사한다(결과 0행이 통과).
+
+shape:Statement a sh:NodeShape ; sh:targetClass rdf:Statement ;
+ sh:property [ sh:path rdf:subject ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path rdf:predicate ; sh:in (schema:containedInPlace geo:sfWithin ko:nearbyPlace) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path rdf:object ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path ko:matchBasis ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dcterms:source ; sh:datatype xsd:string ; sh:minLength 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dcterms:date ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path ko:coordinateSource ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+ sh:property [ sh:path ko:distanceMetres ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 250 ; sh:maxCount 1 ] .
+
+shape:GridLink a sh:NodeShape ; sh:targetSubjectsOf geo:sfWithin ;
+ sh:property [ sh:path geo:sfWithin ; sh:nodeKind sh:IRI ; sh:class geo:Feature ; sh:minCount 1 ; sh:maxCount 1 ;
+  sh:pattern "^https://example\\.org/knowledgemap/id/grid/kma-dfs/[0-9]+-[0-9]+$" ] .
+
+shape:Grid a sh:NodeShape ; sh:targetClass geo:Feature ;
+ sh:nodeKind sh:IRI ; sh:pattern "^https://example\\.org/knowledgemap/id/grid/kma-dfs/[0-9]+-[0-9]+$" .
+
+shape:Dataset a sh:NodeShape ; sh:targetClass schema:Dataset ;
+ sh:property [ sh:path schema:name ; sh:datatype <http://www.w3.org/1999/02/22-rdf-syntax-ns#langString> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:version ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:dateCreated ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:isBasedOn ; sh:nodeKind sh:IRI ; sh:minCount 1 ] .

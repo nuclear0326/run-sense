@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>RUN SENSE · 데이터별 시각화</title>
+<style>
+.viz-root{color-scheme:light;
+  --page:#ffffff;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--other:#9c9c9c;--seq:#257de0;--seqLight:#cce3fd;--accent:#0f4a96;--ok:#006c10;--warn:#8a5a00}
+/* 화면 색: 기본 흰색. 메뉴에서 연회색·미색·어둡게로 바꿈(시스템 다크 모드에 끌려가지 않음) */
+:root[data-theme="gray"] .viz-root{--page:#f3f4f6;--surface:#ffffff}
+:root[data-theme="ivory"] .viz-root{--page:#faf7f0;--surface:#fffdf8;--grid:#ebe5d8;--seqLight:#dde9f7}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;
+  --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--other:#6b6b6b;--seq:#338ced;--seqLight:#1b3556;--accent:#84b9f3;--ok:#53c556;--warn:#f2c14e}
+*{box-sizing:border-box}
+body{margin:0;background:#fff}
+:root[data-theme="gray"] body{background:#f3f4f6} :root[data-theme="ivory"] body{background:#faf7f0} :root[data-theme="dark"] body{background:#0b0b0b}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--page);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.5}
+header{padding:20px 24px 8px;display:grid;grid-template-columns:auto 1fr;column-gap:14px}
+header>.tiles{grid-column:1/-1}
+.hamb{width:40px;height:40px;margin-top:2px;border:1px solid var(--ring);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.hamb:hover{background:var(--grid)}
+.hamb svg{width:20px;height:20px}
+.side{position:fixed;inset:0 auto 0 0;width:272px;max-width:85vw;background:var(--surface);border-right:1px solid var(--ring);box-shadow:4px 0 24px rgba(0,0,0,.12);transform:translateX(-102%);transition:transform .22s ease;z-index:40;display:flex;flex-direction:column;overflow:auto}
+.side.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .22s;z-index:39}
+.scrim.open{opacity:1;pointer-events:auto}
+.side .top{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.side .top b{font-size:15px}
+.side .x{font:inherit;font-size:20px;line-height:1;border:0;background:none;color:var(--ink2);cursor:pointer;padding:4px 8px;border-radius:6px}
+.side .x:hover{background:var(--grid)}
+.side h4{margin:14px 16px 6px;font-size:12px;color:var(--ink2);font-weight:600}
+.side .item{display:flex;align-items:center;gap:10px;width:calc(100% - 16px);margin:0 8px;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.side .item:hover{background:var(--grid)}
+.side .item[aria-current="true"]{background:var(--seqLight);font-weight:600}
+.side .item .c{margin-left:auto;color:var(--ink2);font-size:12px;font-weight:400}
+.side .item .d{display:block;color:var(--ink2);font-size:12px;font-weight:400}
+.swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 16px}
+.swatches button{font:inherit;font-size:13px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ring);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.swatches button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-1px;font-weight:600}
+.swatches i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none}
+.side .foot{margin-top:auto;padding:16px;color:var(--ink2);font-size:12px}
+h1{font-size:22px;margin:0 0 2px;font-weight:700}
+.sub{color:var(--ink2);margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:10px 14px}
+.tile .k{color:var(--ink2);font-size:12px}
+.tile .v{font-size:22px;font-weight:700}
+.tile .n{color:var(--ink2);font-size:12px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--ring);color:var(--ink2);white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:currentColor}
+.badge.dist{color:var(--accent);border-color:currentColor}
+.badge.cand{border-style:dashed;color:var(--warn);border-color:currentColor}
+.badge.none{color:var(--ink2);background:var(--grid);border-color:transparent}
+.lnk{font:inherit;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-align:left}
+.gobtn{font:inherit;font-size:13px;margin-top:12px;padding:6px 12px;border:1px solid var(--ring);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.gobtn:hover{background:var(--grid)}
+.ktab{width:100%;border-collapse:collapse;font-size:13px}
+.ktab th{text-align:left;color:var(--ink2);font-weight:500;padding:4px 8px 6px 0;border-bottom:1px solid var(--grid)}
+.ktab td{padding:6px 8px 6px 0;border-bottom:1px solid var(--grid);vertical-align:top}
+.ktab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ktab code{font-size:12px;color:var(--ink2)}
+.chain .ep{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;margin-top:10px}
+.chain .eh{font-weight:600}
+.chain .step{border-left:2px solid var(--grid);margin:8px 0 0 4px;padding:0 0 0 12px}
+.chain .step .h{font-size:12px;color:var(--ink2);margin-bottom:2px}
+.chain .row{margin:3px 0}
+.chain .wxrow{margin:3px 0;font-size:13px}
+.chain .cap{margin:2px 0 0}
+.lgline{display:inline-block;width:22px;height:0;border-top:2px solid var(--ink2);vertical-align:3px;margin-right:5px}
+.lgline.dash{border-top-style:dashed}
+.lgcell{display:inline-block;width:12px;height:12px;border:1px solid var(--ink2);background:var(--seqLight);vertical-align:-1px;margin-right:5px}
+.filters label{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+nav{display:flex;gap:4px;padding:10px 24px 0;border-bottom:1px solid var(--grid);position:sticky;top:0;background:var(--page);z-index:5}
+nav button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:8px 14px;color:var(--ink2);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+nav .sp{flex:1}
+nav .theme{font-size:12px}
+main{padding:14px 24px 24px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filters input,.filters select{font:inherit;padding:6px 10px;border:1px solid var(--ring);border-radius:8px;background:var(--surface);color:var(--ink)}
+.filters input[type=search]{min-width:220px}
+.filters .count{color:var(--ink2);margin-left:auto}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:12px;align-items:start}
+@media (max-width:1180px){.layout{grid-template-columns:260px minmax(0,1fr)}.detail{grid-column:1/-1}}
+@media (max-width:760px){.layout{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:12px 14px}
+.card h3{font-size:14px;margin:0 0 2px}
+.card .cap{color:var(--ink2);font-size:12px;margin:0 0 8px}
+.list{max-height:760px;overflow:auto;padding:4px}
+.list button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:6px;padding:6px 8px;color:var(--ink);cursor:pointer}
+.list button:hover{background:var(--grid)}
+.list button[aria-current="true"]{background:var(--seqLight)}
+.list .m{color:var(--ink2);font-size:12px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.charts .wide{grid-column:1/-1}
+@media (max-width:900px){.charts{grid-template-columns:1fr}}
+svg text{fill:var(--ink2);font-size:11px}
+svg .val{fill:var(--ink);font-size:11px}
+.mapwrap{position:relative}
+canvas.map{width:100%;height:440px;display:block;border-radius:8px;background:var(--page);cursor:grab}
+.maptools{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.maptools button{font:inherit;font-size:12px;background:var(--surface);border:1px solid var(--ring);border-radius:6px;padding:2px 8px;color:var(--ink);cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.detail dl{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;margin:8px 0 0}
+.detail dt{color:var(--ink2)}
+.detail dd{margin:0;word-break:break-all}
+.detail code{font-size:12px;color:var(--ink2)}
+.empty{color:var(--ink2)}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;z-index:20;max-width:280px}
+.wx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.wx .big{font-size:28px;font-weight:700}
+.wx table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.wx td{padding:2px 0;border-top:1px solid var(--grid)}
+.wx td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+footer{padding:8px 24px 32px;color:var(--ink2);font-size:13px}
+footer h2{font-size:15px;color:var(--ink);margin:16px 0 6px}
+footer ul{margin:0;padding-left:18px}
+.visually-hidden{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="viz-root" id="app">
+<aside class="side" id="side" aria-label="메뉴" aria-hidden="true">
+  <div class="top"><b>RUN SENSE 메뉴</b><button class="x" id="sideClose" type="button" aria-label="메뉴 닫기">×</button></div>
+  <h4>데이터 분류</h4>
+  <div id="sideData"></div>
+  <h4>화면 색깔</h4>
+  <div class="swatches" id="swatches" role="group" aria-label="화면 색깔">
+    <button type="button" data-theme="light"><i style="background:#ffffff"></i>흰색</button>
+    <button type="button" data-theme="gray"><i style="background:#f3f4f6"></i>연회색</button>
+    <button type="button" data-theme="ivory"><i style="background:#faf7f0"></i>미색</button>
+    <button type="button" data-theme="dark"><i style="background:#0b0b0b"></i>어둡게</button>
+  </div>
+  <div class="foot">고른 색은 이 브라우저에 기억됩니다. 기본은 흰색입니다.</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<header>
+  <button class="hamb" id="hamb" type="button" aria-label="메뉴 열기" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div>
+  <h1>RUN SENSE · 네 데이터 시각화</h1>
+  <p class="sub">전국길정보·도시공원·자전거도로·기상청 단기예보 JSON-LD를 데이터별로 살펴봅니다. <span class="badge" id="buildInfo"></span></p>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</header>
+<nav role="tablist" aria-label="데이터">
+  <button role="tab" data-tab="road" aria-selected="true">길</button>
+  <button role="tab" data-tab="park" aria-selected="false">공원</button>
+  <button role="tab" data-tab="bike" aria-selected="false">자전거도로</button>
+  <button role="tab" data-tab="weather" aria-selected="false">기상</button>
+  <button role="tab" data-tab="connect" aria-selected="false">연결</button>
+</nav>
+<main id="main"></main>
+<footer>
+  <h2>해석과 한계</h2>
+  <ul>
+    <li>화면 데이터는 JSON-LD에서 화면에 필요한 값만 뽑은 인덱스입니다. 값 글자는 JSON-LD 그대로이고, 자전거도로 기점–종점 직선거리처럼 새로 계산한 값은 '계산'이라고 표시했습니다.</li>
+    <li>시도 필터는 옛 시도명(전라남도·광주광역시·강원도·전라북도)을 현재 행정명으로 맞춰 묶었습니다. 상세 화면에는 원래 주소를 그대로 보여 줍니다.</li>
+    <li>지도는 위도·경도를 그대로 찍은 점 지도입니다(배경 지도 없음, 파일 하나로 인터넷 없이 열리도록). 길은 좌표 확인 수준(확정·참고·근사)을 색으로 구분합니다.</li>
+    <li>기상 예보는 테스트판에서는 팀 샘플(과거 예보)이고, git 배포판에서는 GitHub Actions가 config/grids.json의 격자만 3시간마다 받아 JSON-LD로 바꾼 것입니다. 받지 않은 격자는 예보가 없다고 표시하고 가장 가까운 예보 격자를 알려 줍니다.</li>
+    <li>공원면적 단위는 원본 표준에 없어 확인하지 못했습니다(강원 파일데이터는 ㎡). 공원 유형은 원본 값 그대로입니다.</li>
+    <li>길정보 좌표는 카카오 응답 기반이라 과제용 내부 자료입니다. 그래서 공개 저장소·웹(git 배포판)에는 교수님 확인 전까지 길정보와 K-1·K-2 연결을 싣지 않습니다.</li>
+  </ul>
+  <h2>출처</h2>
+  <p id="srcInfo"></p>
+</footer>
+<div id="tip" role="tooltip"></div>
+</div>
+
+<script type="application/json" id="rs-index"></script>
+<script type="application/ld+json" id="rs-weather"></script>
+<script>
+'use strict';
+/* ---------- 데이터 읽기: 테스트판은 내장 블록, git 배포판은 fetch ---------- */
+async function loadData(){
+  const emb = document.getElementById('rs-index');
+  if (emb && emb.textContent.trim().startsWith('{')) {
+    return {idx: JSON.parse(emb.textContent), wx: JSON.parse(document.getElementById('rs-weather').textContent), wxStatus:{mode:'sample'}};
+  }
+  const idx = await fetch('./data/index.json').then(r=>r.json());
+  let wx = {'@graph':[]}, st = null;
+  try { wx = await fetch('./data/weather.jsonld', {cache:'no-cache'}).then(r=>r.json()); } catch(e) {}
+  try { st = await fetch('./data/weather_status.json', {cache:'no-cache'}).then(r=>r.json()); } catch(e) {}
+  const mode = !st ? 'sample' : st.outcome==='success' ? 'live' : st.outcome==='sample' ? 'sample' : 'failed';
+  return {idx, wx, wxStatus:{mode, at:st&&st.at}};
+}
+const $ = (s, el=document) => el.querySelector(s);
+const fmt = n => n==null ? '–' : Number(n).toLocaleString('ko-KR');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css = v => getComputedStyle($('#app')).getPropertyValue(v).trim();
+const SIDO_ORDER = ['서울특별시','부산광역시','대구광역시','인천광역시','대전광역시','울산광역시','세종특별자치시','경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전남광주통합특별시','경상북도','경상남도','제주특별자치도'];
+const short = s => s.replace('특별자치도','').replace('특별자치시','').replace('특별시','').replace('광역시','').replace('전남광주통합','전남광주').replace('충청북도','충북').replace('충청남도','충남').replace('경상북도','경북').replace('경상남도','경남').replace('경기도','경기');
+
+/* ---------- 공용 객체(탭끼리 공유) ---------- */
+function parksOf(D){ if(!D._P){ const C=D.idx.meta.park_cols; D._P=D.idx.parks.map(a=>Object.fromEntries(C.map((c,i)=>[c,a[i]]))); } return D._P; }
+function bikesOf(D){ if(!D._B){ const C=D.idx.meta.bike_cols; D._B=D.idx.bikes.map(a=>{ const b=Object.fromEntries(C.map((c,i)=>[c,a[i]]));
+  const best=new Map(); [...b.nearS,...b.nearE].forEach(([k,m])=>{ if(!best.has(k)||m<best.get(k)) best.set(k,m); });
+  b.near_parks=[...best.entries()].sort((x,y)=>x[1]-y[1]); return b; }); } return D._B; }
+const hav=(a,b,c,d)=>{const R=6371008.8,r=Math.PI/180,p1=a*r,p2=c*r,h=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin((d-b)*r/2)**2; return 2*R*Math.asin(Math.sqrt(h));};
+/* 기상청 단기예보 DFS 격자(LCC, 5km): 격자 칸 테두리를 지도에 그릴 때만 씀. 연결 자체는 links 값 그대로 */
+const DFS=(()=>{const D=Math.PI/180, re=6371.00877/5, s1=30*D, s2=60*D, olon=126*D, olat=38*D, XO=43, YO=136;
+  let sn=Math.log(Math.cos(s1)/Math.cos(s2))/Math.log(Math.tan(Math.PI*.25+s2*.5)/Math.tan(Math.PI*.25+s1*.5));
+  const sf=Math.pow(Math.tan(Math.PI*.25+s1*.5),sn)*Math.cos(s1)/sn, ro=re*sf/Math.pow(Math.tan(Math.PI*.25+olat*.5),sn);
+  function toLL(x,y){ const xn=x-XO, yn=ro-y+YO; let ra=Math.sqrt(xn*xn+yn*yn); if(sn<0) ra=-ra;
+    const alat=2*Math.atan(Math.pow(re*sf/ra,1/sn))-Math.PI*.5; let th=0; if(Math.abs(xn)>0) th=Math.abs(yn)<=0?(xn<0?-Math.PI*.5:Math.PI*.5):Math.atan2(xn,yn);
+    return [alat/D,(th/sn+olon)/D]; }
+  function toXY(lat,lon){ const ra=re*sf/Math.pow(Math.tan(Math.PI*.25+lat*D*.5),sn); let th=lon*D-olon; if(th>Math.PI) th-=2*Math.PI; if(th<-Math.PI) th+=2*Math.PI; th*=sn;
+    return [Math.floor(ra*Math.sin(th)+XO+.5),Math.floor(ro-ra*Math.cos(th)+YO+.5)]; }
+  const xy=c=>c.split('-').map(Number);
+  return {toXY, cell(c){const [x,y]=xy(c); return [[x-.5,y-.5],[x+.5,y-.5],[x+.5,y+.5],[x-.5,y+.5]].map(([a,b])=>toLL(a,b));}, center(c){const [x,y]=xy(c); return toLL(x,y);}};})();
+
+/* ---------- 툴팁 ---------- */
+const tip = () => $('#tip');
+function showTip(html, x, y){ const t=tip(); t.innerHTML=html; t.style.display='block';
+  const w=t.offsetWidth, h=t.offsetHeight; t.style.left=Math.min(x+14, innerWidth-w-8)+'px'; t.style.top=Math.max(8, y-h-10)+'px'; }
+function hideTip(){ tip().style.display='none'; }
+
+/* ---------- 차트: 세로 막대(히스토그램) ---------- */
+function histogram(el, bins, {color='var(--seq)', unit='', title=''}={}){
+  const W=el.clientWidth||420, H=180, m={l:36,r:8,t:10,b:34}, n=bins.length;
+  const max=Math.max(1,...bins.map(b=>b.n)), bw=(W-m.l-m.r)/n;
+  const y=v=>m.t+(H-m.t-m.b)*(1-v/max);
+  const ticks=niceTicks(max);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(title)}">`;
+  ticks.forEach(t=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`});
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  bins.forEach((b,i)=>{const x=m.l+i*bw+1, w=Math.max(1,bw-2), h=y(0)-y(b.n);
+    if(b.n>0) s+=`<path d="${barPath(x,y(b.n),w,h)}" fill="${color}" data-i="${i}"/>`;
+    s+=`<rect x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent" data-i="${i}"/>`;
+    if(n<=12 || i%Math.ceil(n/8)===0) s+=`<text x="${x+w/2}" y="${H-m.b+14}" text-anchor="middle">${esc(b.tick??b.label)}</text>`;});
+  s+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end">${esc(unit)}</text></svg>`;
+  el.innerHTML=s;
+  el.querySelectorAll('rect[data-i]').forEach(r=>{r.addEventListener('mousemove',e=>{const b=bins[+r.dataset.i]; showTip(`<b>${esc(b.label)} ${esc(unit)}</b><br>${fmt(b.n)}건`,e.clientX,e.clientY)}); r.addEventListener('mouseleave',hideTip)});
+}
+function barPath(x,y,w,h){ if(h<=0) return ''; const r=Math.min(4,w/2,h); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+function niceTicks(max){ const raw=max/4, p=Math.pow(10,Math.floor(Math.log10(raw))), st=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw)||raw; const out=[]; for(let v=0; v<=max; v+=st) out.push(Math.round(v)); return out; }
+function binsOf(vals, edges, lastLabel){
+  const cp=v=>v>=10000?(v/10000)+'만':v>=1000?(v/1000)+'천':String(v);
+  const b=edges.slice(0,-1).map((e,i)=>{const last=i===edges.length-2&&lastLabel; return {label:last?lastLabel:`${fmt(e)}–${fmt(edges[i+1])}`, tick:last?lastLabel:cp(e), n:0};});
+  vals.forEach(v=>{ if(v==null) return; let i=edges.findIndex((e,k)=>k<edges.length-1 && v>=e && v<edges[k+1]); if(i<0) i=v>=edges[edges.length-2]?edges.length-2:-1; if(i>=0) b[i].n++; });
+  return b;
+}
+
+/* ---------- 차트: 가로 막대(시도별) ---------- */
+function hbars(el, rows, {color='var(--seq)', title='', onPick=null, picked=''}={}){
+  const W=el.clientWidth||420, rh=22, m={l:70,r:56,t:4,b:4}, H=m.t+m.b+rh*rows.length;
+  const max=Math.max(1,...rows.map(r=>r.n));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(title)}">`;
+  rows.forEach((r,i)=>{const y=m.t+i*rh, w=(W-m.l-m.r)*r.n/max, sel=picked===r.key;
+    s+=`<g data-k="${esc(r.key)}" style="cursor:${onPick?'pointer':'default'}"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="${sel?'var(--seqLight)':'transparent'}"/>`+
+       `<text x="${m.l-8}" y="${y+15}" text-anchor="end" ${sel?'class="val"':''}>${esc(r.label)}</text>`+
+       (r.n>0?`<path d="${hbarPath(m.l,y+4,w,rh-8)}" fill="${color}"/>`:'')+
+       `<text class="val" x="${m.l+w+6}" y="${y+15}">${fmt(r.n)}</text></g>`;});
+  s+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}" stroke="var(--axis)"/></svg>`;
+  el.innerHTML=s;
+  el.querySelectorAll('g[data-k]').forEach(g=>{const r=rows.find(x=>x.key===g.dataset.k);
+    g.addEventListener('mousemove',e=>showTip(`<b>${esc(r.key||r.label)}</b><br>${fmt(r.n)}건${onPick?'<br><span style="color:var(--ink2)">눌러서 이 시도로 거르기</span>':''}`,e.clientX,e.clientY));
+    g.addEventListener('mouseleave',hideTip); if(onPick) g.addEventListener('click',()=>onPick(r.key));});
+}
+function hbarPath(x,y,w,h){ if(w<=0) return ''; const r=Math.min(4,h/2,w); return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`; }
+function sidoRows(items, getSido){ const c=new Map(); items.forEach(it=>{const s=getSido(it)||'(미상)'; c.set(s,(c.get(s)||0)+1)});
+  return [...c.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>({key:k,label:short(k),n})); }
+
+/* ---------- 점 지도(캔버스, 배경 지도 없음) ---------- */
+function DotMap(canvas, {onHover, onClick}){
+  const st={pts:[],lines:[],polys:[],view:null,drag:null,hit:new Map(),sel:null};
+  const ctx=canvas.getContext('2d'); const K=Math.cos(36*Math.PI/180);
+  const base={x0:124.4*K,x1:131.0*K,y0:33.0,y1:38.75};
+  function fit(){ st.view={...base}; }
+  function resize(){ const r=canvas.getBoundingClientRect(), d=devicePixelRatio||1; canvas.width=r.width*d; canvas.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); draw(); }
+  function proj(lon,lat){ const r=canvas.getBoundingClientRect(), v=st.view, sx=r.width/(v.x1-v.x0), sy=r.height/(v.y1-v.y0), s=Math.min(sx,sy);
+    const ox=(r.width-(v.x1-v.x0)*s)/2, oy=(r.height-(v.y1-v.y0)*s)/2; return [ox+(lon*K-v.x0)*s, r.height-oy-(lat-v.y0)*s, s]; }
+  function draw(){ const r=canvas.getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height); st.hit=new Map();
+    const z=proj(127,36)[2]/60, rad=Math.max(1.6,Math.min(4,1.2*z)), ink2=css('--ink2'), surf=css('--surface');
+    for(const poly of st.polys){ ctx.beginPath(); poly.forEach(([la,lo],i)=>{const [x,y]=proj(lo,la); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.closePath();
+      ctx.globalAlpha=.35; ctx.fillStyle=css('--seqLight'); ctx.fill(); ctx.globalAlpha=1; ctx.setLineDash([]); ctx.lineWidth=1; ctx.strokeStyle=ink2; ctx.stroke(); }
+    ctx.lineWidth=1.5; ctx.strokeStyle=ink2;
+    for(const l of st.lines){ const [x1,y1]=proj(l.a[1],l.a[0]), [x2,y2]=proj(l.b[1],l.b[0]); ctx.setLineDash(l.dash?[5,4]:[]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+    ctx.setLineDash([]);
+    for(const p of st.pts){ if(p.lat==null||p.lon==null) continue; const [x,y]=proj(p.lon,p.lat); if(x<-5||y<-5||x>r.width+5||y>r.height+5) continue;
+      const rr=p.size||rad; ctx.globalAlpha=p.alpha??0.75; ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(x,y,rr,0,7); ctx.fill();
+      if(p.ring){ ctx.globalAlpha=1; ctx.lineWidth=2; ctx.strokeStyle=surf; ctx.stroke(); }
+      const k=(x/8|0)+','+(y/8|0); if(!st.hit.has(k)) st.hit.set(k,[]); st.hit.get(k).push([x,y,p]); }
+    ctx.globalAlpha=1;
+    const lab=st.lines.filter(l=>l.label); if(lab.length && lab.length<=24){ ctx.font='11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineJoin='round';
+      const boxes=[];
+      for(const l of lab){ const [x1,y1]=proj(l.a[1],l.a[0]), [x2,y2]=proj(l.b[1],l.b[0]); const x=(x1+x2)/2, y=(y1+y2)/2-4;
+        const w=ctx.measureText(l.label).width+6, bx=[x-w/2,y-11,x+w/2,y+3]; if(boxes.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1])) continue; boxes.push(bx);
+        ctx.lineWidth=3; ctx.strokeStyle=surf; ctx.strokeText(l.label,x,y); ctx.fillStyle=css('--ink'); ctx.fillText(l.label,x,y); } }
+    if(st.sel){ for(const q of st.sel){ if(q.lat==null) continue; const [x,y]=proj(q.lon,q.lat); ctx.strokeStyle=css('--ink'); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,7,0,7); ctx.stroke(); } }
+  }
+  function nearest(mx,my){ let best=null,bd=64; const cx=mx/8|0, cy=my/8|0;
+    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ for(const [x,y,p] of st.hit.get((cx+i)+','+(cy+j))||[]){ const d=(x-mx)**2+(y-my)**2; if(d<bd){bd=d;best=p;} } } return best; }
+  canvas.addEventListener('mousemove',e=>{ const r=canvas.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+    if(st.drag){ const [,,s]=proj(127,36); const dx=(mx-st.drag[0])/s, dy=(my-st.drag[1])/s; st.view.x0-=dx; st.view.x1-=dx; st.view.y0+=dy; st.view.y1+=dy; st.drag=[mx,my]; st.moved=true; draw(); return; }
+    const p=nearest(mx,my); canvas.style.cursor=p?'pointer':'grab'; if(p) onHover(p,e); else hideTip(); });
+  canvas.addEventListener('mouseleave',()=>{hideTip(); st.drag=null;});
+  canvas.addEventListener('mousedown',e=>{const r=canvas.getBoundingClientRect(); st.drag=[e.clientX-r.left,e.clientY-r.top]; st.moved=false;});
+  addEventListener('mouseup',()=>{st.drag=null;});
+  canvas.addEventListener('click',e=>{ if(st.moved) return; const r=canvas.getBoundingClientRect(); const p=nearest(e.clientX-r.left,e.clientY-r.top); if(p) onClick(p); });
+  canvas.addEventListener('wheel',e=>{ e.preventDefault(); const r=canvas.getBoundingClientRect(), [,,s]=proj(127,36), v=st.view;
+    const mx=e.clientX-r.left, my=e.clientY-r.top, f=e.deltaY<0?0.8:1.25;
+    const ox=(r.width-(v.x1-v.x0)*s)/2, oy=(r.height-(v.y1-v.y0)*s)/2, gx=v.x0+(mx-ox)/s, gy=v.y0+(r.height-oy-my)/s;
+    v.x0=gx-(gx-v.x0)*f; v.x1=gx+(v.x1-gx)*f; v.y0=gy-(gy-v.y0)*f; v.y1=gy+(v.y1-gy)*f; draw(); },{passive:false});
+  new ResizeObserver(resize).observe(canvas); fit();
+  function fitTo(b){ if(!b){fit(); return;} let [la0,lo0,la1,lo1]=b; const span=Math.max(la1-la0,lo1-lo0,0.012), pad=span*0.3;
+    const cy=(la0+la1)/2, cx=(lo0+lo1)/2; st.view={x0:(cx-span/2-pad)*K,x1:(cx+span/2+pad)*K,y0:cy-span/2-pad,y1:cy+span/2+pad}; }
+  return {set(pts,extra={}){st.pts=pts; st.lines=extra.lines||[]; st.polys=extra.polys||[]; if('fit' in extra) fitTo(extra.fit); draw();}, select(q){st.sel=q; draw();}, reset(){fit(); draw();}, redraw:draw};
+}
+
+/* ---------- 공통 화면 틀 ---------- */
+function frame(tabKey, {filtersHTML, chartsHTML, listCap, legendHTML='', mapCap}){
+  $('#main').innerHTML = `
+  <div class="filters">${filtersHTML}<span class="count" id="count"></span></div>
+  <div class="layout">
+    <section class="card"><h3>목록</h3><p class="cap">${listCap}</p><div class="list" id="list" role="listbox" aria-label="목록"></div></section>
+    <section><div class="charts">
+      <div class="card wide"><h3>위치</h3><p class="cap">${mapCap} · 끌어서 이동, 휠로 확대, 점을 누르면 상세</p>
+        <div class="mapwrap"><canvas class="map" id="map" aria-label="점 지도"></canvas><div class="maptools"><button id="mapReset" type="button">전체 보기</button></div></div>
+        <div class="legend">${legendHTML}</div></div>
+      ${chartsHTML}</div></section>
+    <section class="card detail" id="detail" aria-live="polite"><p class="empty">목록이나 지도에서 하나를 고르면 상세가 여기에 나옵니다.</p></section>
+  </div>`;
+}
+function renderList(items, label, meta, onPick, selKey, keyOf){
+  const el=$('#list'), max=400, shown=items.slice(0,max);
+  el.innerHTML = shown.map(it=>`<button role="option" data-k="${esc(keyOf(it))}" aria-current="${keyOf(it)===selKey}">${esc(label(it))}<div class="m">${esc(meta(it))}</div></button>`).join('')
+    + (items.length>max?`<p class="cap">처음 ${fmt(max)}건만 보입니다. 검색이나 시도로 좁혀 보세요(차트·지도는 ${fmt(items.length)}건 전체).</p>`:'') + (items.length?'':'<p class="empty">조건에 맞는 항목이 없습니다.</p>');
+  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>onPick(b.dataset.k)));
+}
+function sidoOptions(items, get){ const c=new Map(); items.forEach(it=>{const s=get(it); if(s) c.set(s,(c.get(s)||0)+1)});
+  return '<option value="">전체 시도</option>'+SIDO_ORDER.filter(s=>c.has(s)).map(s=>`<option value="${s}">${short(s)} (${fmt(c.get(s))})</option>`).join(''); }
+const dd = (k,v) => v===''||v==null ? '' : `<dt>${esc(k)}</dt><dd>${v}</dd>`;
+const GEO_LABEL = {confirmed:'확정',reference:'참고(기준주소)',approximate:'근사'};
+
+/* ================= 길 ================= */
+function roadTab(D){
+  if(D.noRoad){ $('#main').innerHTML=`<section class="card"><h3>길정보는 이 공개판에서 뺐습니다</h3><p class="cap">길정보 좌표가 카카오 응답 기반이라, 교수님 확인 전까지 공개 저장소·웹에는 길정보와 길이 들어간 연결(K-1·K-2)을 싣지 않습니다. 길정보는 테스트판에서 확인할 수 있습니다.</p></section>`; return; }
+  const S={q:'',sido:'',sel:null}; const roads=D.idx.roads;
+  frame('road',{filtersHTML:`<input id="q" type="search" placeholder="길명·지점명·경로 검색" aria-label="검색"><select id="sido" aria-label="시도">${sidoOptions(roads,r=>r.sido)}</select>`,
+    chartsHTML:`<div class="card"><h3>총길이</h3><p class="cap">코스 수, km (dt:tourDistance)</p><div id="c1"></div></div>
+      <div class="card"><h3>총소요시간</h3><p class="cap">코스 수, 분 (dt:duration, 값이 있는 코스만)</p><div id="c2"></div></div>
+      <div class="card wide"><h3>시도별 코스 수</h3><p class="cap">시작·종료 지점 주소의 시도. 막대를 누르면 그 시도로 거릅니다</p><div id="c3"></div></div>`,
+    listCap:'코스 1,353개 (rdfs:label)', mapCap:'시작·종료 지점 좌표 (schema:geo)',
+    legendHTML:`<span><i style="background:var(--s1)"></i>좌표 확정</span><span><i style="background:var(--s2)"></i>참고(기준주소 기준)</span><span><i style="background:var(--s3)"></i>근사</span>`});
+  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.r.name)}</b><br>${p.role} · ${esc(p.pl.name)}<br>좌표 ${GEO_LABEL[p.pl.geo]||'-'}`,e.clientX,e.clientY), onClick:p=>pick(p.r.id)});
+  $('#mapReset').onclick=()=>map.reset();
+  const col=g=>g==='reference'?css('--s2'):g==='approximate'?css('--s3'):css('--s1');
+  function filtered(){ const q=S.q.trim().toLowerCase(); return roads.filter(r=>(!S.sido||r.sido===S.sido) && (!q || (r.name+' '+r.route+' '+(r.start?.name||'')+' '+(r.end?.name||'')).toLowerCase().includes(q))); }
+  function update(){ const it=filtered(); $('#count').textContent=`${fmt(it.length)} / ${fmt(roads.length)} 코스`;
+    renderList(it, r=>r.name, r=>`${short(r.sido||'')} · ${r.km??'–'}km${r.min?` · ${r.min}분`:''}`, pick, S.sel, r=>r.id);
+    const pts=[]; it.forEach(r=>{ if(r.start) pts.push({lat:r.start.lat,lon:r.start.lon,color:col(r.start.geo),r,pl:r.start,role:'시작'}); if(r.end && (r.end.lat!==r.start?.lat||r.end.lon!==r.start?.lon)) pts.push({lat:r.end.lat,lon:r.end.lon,color:col(r.end.geo),r,pl:r.end,role:'종료'}); });
+    pts.sort((a,b)=>(a.pl.geo==='confirmed')-(b.pl.geo==='confirmed')).reverse(); map.set(pts);
+    histogram($('#c1'), binsOf(it.map(r=>r.km),[0,2,4,6,8,10,12,15,20,30,1e9],'30+'),{unit:'km',title:'총길이 분포'});
+    histogram($('#c2'), binsOf(it.map(r=>r.min),[0,30,60,90,120,180,240,300,420,1e9],'420+'),{unit:'분',title:'총소요시간 분포'});
+    hbars($('#c3'), sidoRows(roads.filter(r=>{const q=S.q.trim().toLowerCase(); return !q||(r.name+' '+r.route).toLowerCase().includes(q)}), r=>r.sido),{title:'시도별 코스 수',picked:S.sido,onPick:k=>{S.sido=S.sido===k?'':k; $('#sido').value=S.sido; update();}});
+  }
+  function pick(id){ S.sel=id; const r=roads.find(x=>x.id===id); if(!r) return;
+    const pl=(p,lab)=>p?`<dt>${lab}</dt><dd><b>${esc(p.name)}</b>${p.alt.length?` <span class="badge">별칭 ${esc(p.alt.join(', '))}</span>`:''}<br>${esc(p.road||p.lot||'주소 없음')}${p.road&&p.lot?`<br><span style="color:var(--ink2)">${esc(p.lot)}</span>`:''}<br>${p.lat!=null?`${p.lat}, ${p.lon} · 좌표 ${GEO_LABEL[p.geo]}`:'좌표 없음'}<br>격자 ${esc(p.grid)} <span class="badge ok">확정</span>${D.WX.has(p.grid)?' <span class="badge">예보 샘플 있음</span>':''}<br>${p.parks.length?`<span class="badge ok">공원 확정 ${p.parks.length}</span>`:p.held.length?`<span class="badge cand">공원 후보 ${p.held.length} · 보류</span>`:'<span class="badge none">공원 미연결</span>'}</dd>`:'';
+    $('#detail').innerHTML=`<h3>${esc(r.name)}</h3><p class="cap">${esc(r.desc)}</p><dl>${dd('시도',esc(r.sido))}${dd('총길이',r.km!=null?r.km+' km':'')}${dd('총소요시간',r.min?r.min+' 분':'')}${dd('경유 목록',r.stops?r.stops+'곳 (schema:itinerary)':'없음')}${dd('경로 원문',esc(r.route))}${pl(r.start,'시작 지점')}${pl(r.end,'종료 지점')}${dd('관리기관',esc(r.mgr)+(r.tel?' · '+esc(r.tel):''))}${dd('제공기관',esc(r.prov.join(', ')))}${dd('기준일',esc(r.date.join(', ')))}${dd('IRI','<code>'+esc(r.id)+'</code>')}</dl><button class="gobtn" type="button" id="goConn">연결 따라가기</button>`;
+    $('#goConn').onclick=()=>openConnect(D,'road',r.id);
+    map.select([r.start,r.end].filter(Boolean)); document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===id)); }
+  $('#q').oninput=e=>{S.q=e.target.value; update();}; $('#sido').onchange=e=>{S.sido=e.target.value; update();};
+  update();
+}
+
+/* ================= 공원 ================= */
+function parkTab(D){
+  const P=parksOf(D);
+  const TOP=['어린이공원','근린공원','소공원'];
+  const types=[...new Set(P.map(p=>p.type))].sort();
+  const S={q:'',sido:'',type:'',sel:null};
+  frame('park',{filtersHTML:`<input id="q" type="search" placeholder="공원명·주소 검색" aria-label="검색"><select id="sido" aria-label="시도">${sidoOptions(P,p=>p.sido)}</select><select id="type" aria-label="공원구분"><option value="">전체 공원구분</option>${types.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`,
+    chartsHTML:`<div class="card"><h3>공원구분</h3><p class="cap">공원 수 (schema:additionalType, 원본 값)</p><div id="c1"></div></div>
+      <div class="card"><h3>공원면적</h3><p class="cap">공원 수 (ko:area, 단위 미확인·㎡로 추정)</p><div id="c2"></div></div>
+      <div class="card wide"><h3>시도별 공원 수</h3><p class="cap">지번·도로명 주소의 시도. 막대를 누르면 그 시도로 거릅니다</p><div id="c3"></div></div>`,
+    listCap:'공원 18,558곳 (schema:name)', mapCap:'공원 대표좌표 (schema:latitude·longitude)',
+    legendHTML:`<span><i style="background:var(--s1)"></i>어린이공원</span><span><i style="background:var(--s2)"></i>근린공원</span><span><i style="background:var(--s3)"></i>소공원</span><span><i style="background:var(--other)"></i>그 밖의 구분</span>`});
+  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.p.name)}</b><br>${esc(p.p.type)} · ${esc(short(p.p.sido))}`,e.clientX,e.clientY), onClick:p=>pick(p.p.key)});
+  $('#mapReset').onclick=()=>map.reset();
+  const col=t=>t===TOP[0]?css('--s1'):t===TOP[1]?css('--s2'):t===TOP[2]?css('--s3'):css('--other');
+  function filtered(){ const q=S.q.trim().toLowerCase(); return P.filter(p=>(!S.sido||p.sido===S.sido)&&(!S.type||p.type===S.type)&&(!q||(p.name+' '+p.addr).toLowerCase().includes(q))); }
+  function update(){ const it=filtered(); $('#count').textContent=`${fmt(it.length)} / ${fmt(P.length)} 공원`;
+    renderList(it,p=>p.name,p=>`${p.type} · ${short(p.sido)}`,pick,S.sel,p=>p.key);
+    map.set(it.map(p=>({lat:p.lat,lon:p.lon,color:col(p.type),alpha:.6,p})));
+    const tc=new Map(); it.forEach(p=>tc.set(p.type,(tc.get(p.type)||0)+1));
+    const trows=[...tc.entries()].sort((a,b)=>b[1]-a[1]); const top=trows.slice(0,7), rest=trows.slice(7).reduce((s,x)=>s+x[1],0);
+    hbars($('#c1'), top.map(([k,n])=>({key:k,label:k.length>6?k.slice(0,6)+'…':k,n})).concat(rest?[{key:'(그 밖)',label:'그 밖',n:rest}]:[]),{title:'공원구분별 수',picked:S.type,onPick:k=>{if(k==='(그 밖)')return; S.type=S.type===k?'':k; $('#type').value=S.type; update();}});
+    histogram($('#c2'), binsOf(it.map(p=>p.area),[0,500,1000,1500,3000,5000,10000,30000,100000,1e12],'10만+'),{unit:'㎡(추정)',title:'공원면적 분포'});
+    hbars($('#c3'), sidoRows(P.filter(p=>!S.type||p.type===S.type), p=>p.sido),{title:'시도별 공원 수',picked:S.sido,onPick:k=>{S.sido=S.sido===k?'':k; $('#sido').value=S.sido; update();}});
+  }
+  function pick(k){ S.sel=k; const p=P.find(x=>x.key===k); if(!p) return;
+    $('#detail').innerHTML=`<h3>${esc(p.name)}</h3><p class="cap">${esc(p.type)}</p><dl>${dd('시도',esc(p.sido))}${dd('주소',esc(p.addr))}${dd('좌표',p.lat!=null?`${p.lat}, ${p.lon}`:'')}${dd('기상 격자',`${esc(p.grid)} <span class="badge ok">확정</span>${D.WX.has(p.grid)?' <span class="badge">예보 샘플 있음</span>':''}`)}${dd('공원면적',p.area!=null?fmt(p.area)+' (단위 미확인)':'')}${dd('보유시설',p.facility_kinds?p.facility_kinds+'종류 기재':'기재 없음')}${dd('관리기관',esc(p.mgr))}${dd('연결',(()=>{const ci=connIndex(D), rb=ci.parkBikes.get(p.key)||[], rr=ci.parkRoads.get(p.key)||[]; return `${rr.length?`<span class="badge ok">길 지점 확정 ${rr.length}</span> `:''}${rb.length?`<span class="badge dist">자전거 끝점 ${fmt(rb.length)} · 250m</span>`:''}${!rr.length&&!rb.length?'<span class="badge none">길·자전거 연결 없음</span>':''}`;})())}${dd('IRI','<code>id:park/'+esc(p.key)+'</code>')}</dl><button class="gobtn" type="button" id="goConn">연결 따라가기</button>`;
+    $('#goConn').onclick=()=>openConnect(D,'park',p.key);
+    map.select([p]); document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===k)); }
+  $('#q').oninput=e=>{S.q=e.target.value; update();}; $('#sido').onchange=e=>{S.sido=e.target.value; update();}; $('#type').onchange=e=>{S.type=e.target.value; update();};
+  update();
+}
+
+/* ================= 자전거도로 ================= */
+function bikeTab(D){
+  const B=bikesOf(D);
+  const pname=new Map(D.idx.parks.map(a=>[a[0],a[1]]));
+  const S={q:'',sido:'',sel:null};
+  frame('bike',{filtersHTML:`<input id="q" type="search" placeholder="노선명·주소 검색" aria-label="검색"><select id="sido" aria-label="시도">${sidoOptions(B,b=>b.sido)}</select>`,
+    chartsHTML:`<div class="card"><h3>기점–종점 직선거리 (계산)</h3><p class="cap">도로 수, 기점·종점 좌표로 계산한 직선거리. 실제 노선 길이가 아님</p><div id="c1"></div></div>
+      <div class="card"><h3>주변 공원이 있는 도로</h3><p class="cap">기점·종점에서 250m 안에 공원이 있는 도로 비율 (ko:nearbyPlace)</p><div id="c2"></div></div>
+      <div class="card wide"><h3>시도별 자전거도로 수</h3><p class="cap">schema:addressRegion. 막대를 누르면 그 시도로 거릅니다</p><div id="c3"></div></div>`,
+    listCap:'자전거도로 13,295개 (schema:name)', mapCap:'기점·종점 좌표 (wgs84:lat·long, 원본 CSV 기점·종점 칸 기준)',
+    legendHTML:`<span><i style="background:var(--s1)"></i>기점</span><span><i style="background:var(--s2)"></i>종점</span>`});
+  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.b.name)}</b><br>${p.role} · ${esc(short(p.b.sido))} ${esc(p.b.sigungu)}`,e.clientX,e.clientY), onClick:p=>pick(p.b.key)});
+  $('#mapReset').onclick=()=>map.reset();
+  function filtered(){ const q=S.q.trim().toLowerCase(); return B.filter(b=>(!S.sido||b.sido===S.sido)&&(!q||(b.name+' '+b.sAddr+' '+b.eAddr+' '+b.sigungu).toLowerCase().includes(q))); }
+  function update(){ const it=filtered(); $('#count').textContent=`${fmt(it.length)} / ${fmt(B.length)} 도로`;
+    renderList(it,b=>b.name,b=>`${short(b.sido)} ${b.sigungu}${b.straight_m_calc!=null?` · 직선 ${fmt(b.straight_m_calc)}m`:''}`,pick,S.sel,b=>b.key);
+    const s1=css('--s1'), s2=css('--s2'), pts=[]; it.forEach(b=>{pts.push({lat:b.sLat,lon:b.sLon,color:s1,alpha:.55,b,role:'기점'}); if(b.eLat!==b.sLat||b.eLon!==b.sLon) pts.push({lat:b.eLat,lon:b.eLon,color:s2,alpha:.55,b,role:'종점'});}); map.set(pts);
+    histogram($('#c1'), binsOf(it.map(b=>b.straight_m_calc),[0,100,250,500,1000,2000,3000,5000,10000,1e12],'1만+'),{unit:'m',title:'직선거리 분포'});
+    const withP=it.filter(b=>b.near_parks.length).length; const W=$('#c2').clientWidth||400;
+    $('#c2').innerHTML=`<svg viewBox="0 0 ${W} 120" width="100%" height="120" role="img" aria-label="주변 공원 비율"><text class="val" x="0" y="34" style="font-size:28px;font-weight:700">${it.length?Math.round(withP/it.length*100):0}%</text><text x="0" y="56">${fmt(withP)} / ${fmt(it.length)} 도로</text>`+
+      `<rect x="0" y="76" width="${W}" height="14" rx="4" fill="var(--grid)"/><rect x="0" y="76" width="${it.length?W*withP/it.length:0}" height="14" rx="4" fill="var(--seq)"/><text x="0" y="110">기점·종점 중 하나라도 250m 안에 공원 대표점</text></svg>`;
+    hbars($('#c3'), sidoRows(B, b=>b.sido),{title:'시도별 도로 수',picked:S.sido,onPick:k=>{S.sido=S.sido===k?'':k; $('#sido').value=S.sido; update();}});
+  }
+  function pick(k){ S.sel=k; const b=B.find(x=>x.key===k); if(!b) return;
+    const np=b.near_parks.slice(0,8).map(([pk,m])=>`${esc(pname.get(pk)||pk)} <span class="badge dist">${fmt(Math.round(m))}m</span>`).join('<br>')+(b.near_parks.length>8?`<br><span class="cap">외 ${b.near_parks.length-8}곳</span>`:'');
+    $('#detail').innerHTML=`<h3>${esc(b.name)}</h3><p class="cap">${esc(b.sido)} ${esc(b.sigungu)}</p><dl>${dd('기점',`${esc(b.sAddr||'주소 없음')}<br>${b.sLat}, ${b.sLon} · 격자 ${esc(b.gridS)}`)}${dd('종점',`${esc(b.eAddr||'주소 없음')}<br>${b.eLat}, ${b.eLon} · 격자 ${esc(b.gridE)}`)}${dd('직선거리',b.straight_m_calc!=null?fmt(b.straight_m_calc)+' m (계산)':'')}${dd('주변 공원',np||'<span class="badge none">250m 안 공원 없음</span>')}${dd('관리 부서',esc(b.dept))}${dd('IRI','<code>id:bicycle/'+esc(b.key)+'</code>')}</dl><button class="gobtn" type="button" id="goConn">연결 따라가기</button>`;
+    $('#goConn').onclick=()=>openConnect(D,'bike',b.key);
+    map.select([{lat:b.sLat,lon:b.sLon},{lat:b.eLat,lon:b.eLon}]); document.querySelectorAll('#list button').forEach(x=>x.setAttribute('aria-current',x.dataset.k===k)); }
+  $('#q').oninput=e=>{S.q=e.target.value; update();}; $('#sido').onchange=e=>{S.sido=e.target.value; update();};
+  update();
+}
+
+/* ================= 기상 ================= */
+const WXNAME={TMP:'기온',REH:'습도',POP:'강수확률',PCP:'1시간 강수량',SNO:'1시간 신적설',WSD:'풍속',VEC:'풍향',UUU:'동서 바람',VVV:'남북 바람',WAV:'파고',SKY:'하늘상태',PTY:'강수형태',TMX:'일최고기온',TMN:'일최저기온'};
+const UNIT={DEG_C:'℃',PERCENT:'%','M-PER-SEC':'m/s',DEG:'°',M:'m',MilliM:'mm',CentiM:'cm'};
+const SKY={1:'맑음',3:'구름많음',4:'흐림'}, PTY={0:'없음',1:'비',2:'비/눈',3:'눈',4:'소나기'};
+function parseWeather(doc){
+  const out=[];
+  for(const n of doc['@graph']||[]){ if(!String(n['@id']).startsWith('id:forecast/')) continue;
+    const [, product, , , grid]=n['@id'].split('/');
+    const items={}; for(const part of [].concat(n['dcterms:hasPart']||[])){ const code=part['dcterms:type']['@id'].split('/').pop(); const v=part['rdf:value']||{};
+      let text; if(v['@type']==='qudt:QuantityValue'){ const u=(v['qudt:unit']||{})['@id']?.split('/').pop(); text=v['qudt:numericValue']['@value']+(UNIT[u]||(' '+u)); }
+      else if(v['@id']){ const c=v['@id'].split('/').pop(); text=(code==='SKY'?SKY[c]:code==='PTY'?PTY[c]:'')||('코드 '+c); }
+      else text=v['@value']; items[code]={text,raw:v}; }
+    out.push({id:n['@id'],product,grid,issued:n['dcterms:issued']['@value'],valid:n['dcterms:valid']['@value'],items}); }
+  return out.sort((a,b)=>a.grid.localeCompare(b.grid)||a.valid.localeCompare(b.valid));
+}
+function wxGroups(D){ if(D._wg) return D._wg; const m=new Map();
+  D.F.forEach(f=>{ if(!m.has(f.grid)) m.set(f.grid,new Map()); const g=m.get(f.grid), k=f.issued+'|'+f.product; if(!g.has(k)) g.set(k,[]); g.get(k).push(f); });
+  m.forEach(g=>g.forEach(a=>a.sort((x,y)=>x.valid.localeCompare(y.valid)))); return D._wg=m; }
+const latestRun=g=>[...g.keys()].sort().pop();
+const wxNum=v=>v&&v.raw&&v.raw['qudt:numericValue']?parseFloat(v.raw['qudt:numericValue']['@value']):null;
+const wxT=s=>s.replace('T',' ').slice(5,13).replace('-','/')+'시';
+function wxStatusText(D){ const s=D.wxStatus||{}, iss=D.F.length?D.F.map(f=>f.issued).sort().pop().replace('T',' ').slice(0,16):'';
+  if(s.mode==='live') return `<span class="badge ok">GitHub Actions 자동 갱신</span> <span class="cap">최근 발표 ${esc(iss)} · 갱신 ${esc((s.at||'').replace('T',' ').slice(0,16))}</span>`;
+  if(s.mode==='failed') return `<span class="badge cand">최근 갱신 실패</span> <span class="cap">저장소에 들어 있는 예보(발표 ${esc(iss)})를 보여 줍니다</span>`;
+  return `<span class="badge">팀 샘플 · 과거 예보</span> <span class="cap">테스트판은 기상 JSON-LD 샘플을 씁니다</span>`; }
+function nearestWx(D,code){ const W=[...wxGroups(D).keys()].filter(c=>c!==code); if(!W.length||!code) return null; const [a,b]=DFS.center(code);
+  return W.map(c=>{const [p,q]=DFS.center(c); return {code:c,km:Math.round(hav(a,b,p,q)/100)/10};}).sort((x,y)=>x.km-y.km)[0]; }
+/* 시간축 차트(선·막대). 축 하나, 얇은 선, 마우스를 올리면 세로선과 값 */
+function timeChart(el, pts, {kind='line', unit='', lo=null, hi=null, title=''}={}){
+  const W=el.clientWidth||520, H=190, m={l:40,r:12,t:12,b:34}, n=pts.length, vals=pts.map(p=>p.v).filter(v=>v!=null);
+  if(!vals.length){ el.innerHTML='<p class="empty">이 발표본에는 값이 없습니다.</p>'; return; }
+  let a=lo??Math.floor(Math.min(...vals)-1), b=hi??Math.ceil(Math.max(...vals)+1); if(b<=a) b=a+1;
+  const bw=(W-m.l-m.r)/n, x=i=>kind==='bar'?m.l+bw*i+bw/2:(n===1?(W+m.l-m.r)/2:m.l+(W-m.l-m.r)*i/(n-1)), y=v=>m.t+(H-m.t-m.b)*(1-(v-a)/(b-a));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(title)}">`;
+  for(let k=0;k<=4;k++){ const v=a+(b-a)*k/4; s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*10)/10}</text>`; }
+  if(kind==='bar') pts.forEach((p,i)=>{ if(p.v==null||p.v<=a) return; const w=Math.max(1,bw-2); s+=`<path d="${barPath(m.l+bw*i+1,y(p.v),w,y(a)-y(p.v))}" fill="var(--seq)"/>`; });
+  else { let d='', pen=false; pts.forEach((p,i)=>{ if(p.v==null){pen=false; return;} d+=(pen?'L':'M')+x(i)+','+y(p.v); pen=true; });
+    s+=`<path d="${d}" fill="none" stroke="var(--seq)" stroke-width="2" stroke-linejoin="round"/>`;
+    if(n<=24) pts.forEach((p,i)=>{ if(p.v!=null) s+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--seq)" stroke="var(--surface)" stroke-width="2"/>`; }); }
+  const every=Math.ceil(n/8); pts.forEach((p,i)=>{ if(i%every===0) s+=`<text x="${x(i)}" y="${H-m.b+14}" text-anchor="middle">${esc(p.label)}</text>`; });
+  s+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end">${esc(unit)}</text><line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="var(--axis)" visibility="hidden"/>`;
+  pts.forEach((p,i)=>{ const x0=kind==='bar'?m.l+bw*i:(n===1?m.l:x(i)-(W-m.l-m.r)/(2*Math.max(1,n-1))); const w=kind==='bar'?bw:(n===1?W-m.l-m.r:(W-m.l-m.r)/Math.max(1,n-1));
+    s+=`<rect x="${x0}" y="${m.t}" width="${w}" height="${H-m.t-m.b}" fill="transparent" data-i="${i}"/>`; });
+  el.innerHTML=s+'</svg>'; const xh=el.querySelector('#xh');
+  el.querySelectorAll('rect[data-i]').forEach(r=>{ const i=+r.dataset.i, p=pts[i];
+    r.addEventListener('mousemove',e=>{ xh.setAttribute('x1',x(i)); xh.setAttribute('x2',x(i)); xh.setAttribute('visibility','visible'); showTip(`<b>${esc(p.full)}</b><br>${p.v==null?'값 없음':esc(p.text)}`,e.clientX,e.clientY); });
+    r.addEventListener('mouseleave',()=>{ xh.setAttribute('visibility','hidden'); hideTip(); }); });
+}
+function weatherTab(D){
+  const G=wxGroups(D), ci=connIndex(D);
+  const grids=[...G.keys()].sort((p,q)=>p.localeCompare(q,undefined,{numeric:true}));
+  const S={grid:D.wxFocus&&G.has(D.wxFocus)?D.wxFocus:grids[0], run:null}; D.wxFocus=null;
+  if(!grids.length){ $('#main').innerHTML=`<p class="sub">${wxStatusText(D)}</p><p class="empty">예보가 없습니다.</p>`; return; }
+  $('#main').innerHTML=`<div class="filters"><select id="run" aria-label="발표 시각"></select><span>${wxStatusText(D)}</span><span class="count" id="count"></span></div>
+  <div class="layout">
+    <section class="card"><h3>예보 격자</h3><p class="cap">미리 받은 격자 ${fmt(grids.length)}개 (config/grids.json)</p><div class="list" id="list" role="listbox" aria-label="격자"></div></section>
+    <section><div class="charts">
+      <div class="card wide"><h3>기온</h3><p class="cap">TMP, ℃ · 같은 발표본 안의 예보 시각별</p><div id="c1"></div></div>
+      <div class="card wide"><h3>강수확률</h3><p class="cap">POP, %</p><div id="c2"></div></div>
+      <div class="card wide"><h3>시간표</h3><p class="cap">하늘상태·강수형태는 기상청 코드 이름, 값 글자는 JSON-LD 그대로</p><div id="tbl" style="overflow:auto"></div></div>
+    </div></section>
+    <section class="card detail" id="detail"></section></div>`;
+  const runs=()=>[...G.get(S.grid).keys()].sort().reverse();
+  function list(){ renderList(grids, g=>'격자 '+g, g=>{ const c=ci.grids.get(g)||{road:[],park:[],bike:[]}; const r=G.get(g); return `예보 ${r.get(latestRun(r)).length}시각${D.noRoad?'':` · 길 ${c.road.length}`} · 공원 ${c.park.length} · 자전거 ${c.bike.length}`; }, g=>{S.grid=g; S.run=null; show();}, S.grid, g=>g); }
+  function show(){ const R=runs(); if(!S.run||!R.includes(S.run)) S.run=R[0];
+    $('#run').innerHTML=R.map(k=>{const [iss,prod]=k.split('|'); return `<option value="${esc(k)}" ${k===S.run?'selected':''}>발표 ${esc(iss.replace('T',' ').slice(0,16))} · ${esc(prod)}</option>`;}).join('');
+    const F=G.get(S.grid).get(S.run); $('#count').textContent=`격자 ${S.grid} · 예보 ${F.length}시각`;
+    const P=k=>F.map(f=>({label:wxT(f.valid), full:f.valid.replace('T',' ').slice(0,16), v:wxNum(f.items[k]), text:f.items[k]?.text||''}));
+    timeChart($('#c1'),P('TMP'),{unit:'℃',title:'기온'}); timeChart($('#c2'),P('POP'),{kind:'bar',unit:'%',lo:0,hi:100,title:'강수확률'});
+    const cols=[['TMP','기온'],['SKY','하늘'],['PTY','강수형태'],['POP','강수확률'],['PCP','강수량'],['REH','습도'],['WSD','풍속']];
+    $('#tbl').innerHTML=`<table class="ktab"><thead><tr><th>예보 시각</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><td>${esc(f.valid.replace('T',' ').slice(5,16))}</td>${cols.map(([k])=>`<td>${esc(f.items[k]?.text||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const c=ci.grids.get(S.grid)||{road:[],park:[],bike:[]};
+    $('#detail').innerHTML=`<h3>격자 ${esc(S.grid)}</h3><p class="cap"><code>id:grid/kma-dfs/${esc(S.grid)}</code> · 기상청 단기예보 격자(5km)</p><dl>${D.noRoad?'':dd('길 지점',fmt(c.road.length)+' (K-2)')}${dd('공원',fmt(c.park.length)+' (K-3)')}${dd('자전거 끝점',fmt(c.bike.length)+' (K-4)')}${dd('발표본',fmt(runs().length)+'개')}</dl><button class="gobtn" type="button" id="goConn">연결 따라가기</button>`;
+    $('#goConn').onclick=()=>openConnect(D,'grid',S.grid);
+    document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===S.grid)); }
+  $('#run').onchange=e=>{S.run=e.target.value; show();};
+  list(); show();
+}
+
+/* ================= 연결 ================= */
+function connIndex(D){ if(D._ci) return D._ci;
+  const P=parksOf(D), B=bikesOf(D), byPark=new Map(P.map(p=>[p.key,p]));
+  const parkRoads=new Map(), parkBikes=new Map(), eps=new Map(), grids=new Map();
+  const g=c=>{ if(!c) return null; if(!grids.has(c)) grids.set(c,{code:c,road:[],park:[],bike:[]}); return grids.get(c); };
+  D.idx.roads.forEach(r=>[['시작',r.start],['종료',r.end]].forEach(([role,pl])=>{ if(!pl) return;
+    if(!eps.has(pl.id)){ eps.set(pl.id,{pl,courses:[]}); g(pl.grid)?.road.push(pl);
+      pl.parks.forEach(u=>{const k=u.replace('id:park/',''); if(!parkRoads.has(k)) parkRoads.set(k,[]); parkRoads.get(k).push(pl);}); }
+    const e=eps.get(pl.id); if(!e.courses.some(c=>c.r===r)) e.courses.push({r,role}); }));
+  P.forEach(p=>g(p.grid)?.park.push(p)); wxGroups(D).forEach((_,c)=>g(c));
+  B.forEach(b=>{ g(b.gridS)?.bike.push({b,role:'기점'}); if(b.gridE) g(b.gridE).bike.push({b,role:'종점'});
+    [['기점',b.nearS],['종점',b.nearE]].forEach(([role,arr])=>arr.forEach(([k,m])=>{ if(!parkBikes.has(k)) parkBikes.set(k,[]); parkBikes.get(k).push({b,role,m}); })); });
+  const bucket=new Map(); P.forEach(p=>{ if(p.lat==null) return; const k=Math.floor(p.lat*100)+','+Math.floor(p.lon*100); if(!bucket.has(k)) bucket.set(k,[]); bucket.get(k).push(p); });
+  function near(lat,lon,R){ const n=Math.ceil(R/850), y0=Math.floor(lat*100), x0=Math.floor(lon*100), out=[];
+    for(let i=-n;i<=n;i++) for(let j=-n;j<=n;j++) for(const p of bucket.get((y0+i)+','+(x0+j))||[]){ const m=hav(lat,lon,p.lat,p.lon); if(m<=R) out.push({p,m}); }
+    return out.sort((a,b)=>a.m-b.m); }
+  const pstat={}; function previewCount(R){ if(!(R in pstat)){ let n=0; eps.forEach(({pl})=>{ if(pl.lat!=null && near(pl.lat,pl.lon,R).length) n++; }); pstat[R]=n; } return pstat[R]; }
+  return D._ci={P,B,byPark,parkRoads,parkBikes,eps,grids,near,previewCount,byBike:new Map(B.map(b=>[b.key,b])),byRoad:new Map(D.idx.roads.map(r=>[r.id,r]))};
+}
+function openConnect(D,kind,key){ D.focus={kind,key}; document.querySelector('nav [data-tab=connect]').click(); scrollTo({top:0}); }
+function connectTab(D){
+  const ci=connIndex(D), WX=D.WX, L=D.idx.meta.links;
+  const S={kind:D.noRoad?'park':'road',q:'',sel:null,radius:0,wxOnly:false};
+  if(D.focus){ S.kind=D.focus.kind; S.sel=D.focus.key; D.focus=null; }
+  const nEp=ci.eps.size; let nK1=0,nHeld=0; ci.eps.forEach(({pl})=>{ if(pl.parks.length) nK1++; else if(pl.held.length) nHeld++; });
+  const bikeEp=L.K4_bicycle_grid.linked, bikeEpPark=L.K5_bicycle_park.endpoints_with_park;
+  const OK=t=>`<span class="badge ok">${t}</span>`, DIST=t=>`<span class="badge dist">${t}</span>`, CAND=t=>`<span class="badge cand">${t}</span>`, NONE=t=>`<span class="badge none">${t}</span>`;
+  const tm=s=>s.replace('T',' ').slice(5,16);
+  $('#main').innerHTML=`
+  <section class="card" style="margin-bottom:12px"><h3>연결 근거와 건수</h3><p class="cap">links JSON-LD에 저장된 연결입니다. 배지: 확정 = 저장된 관계·격자 참조(실선), 거리 기준 = 좌표로 계산해 저장한 근접 관계(실선 + 거리), 후보 = 연결하지 않은 후보(점선), 미연결 = 근거 없음(회색)</p>
+  <table class="ktab"><thead><tr><th>규칙</th><th>연결</th><th>속성</th><th>근거</th><th>배지</th><th style="text-align:right">건수</th></tr></thead><tbody>
+  <tr><td>K-1</td><td>길 지점 → 공원</td><td><code>schema:containedInPlace</code></td><td>지점명과 같은 종류 주소가 모두 같은 공원이 하나일 때만</td><td>${OK('확정')} ${CAND('후보 · 보류')}</td><td class="n">${D.noRoad?'공개판 제외':`${fmt(L.K1_road_park['연결'])} · 보류 ${fmt(L.K1_road_park['후보 여럿(보류)']||0)}`}</td></tr>
+  <tr><td>K-2</td><td>길 지점 → 기상 격자</td><td><code>geo:sfWithin</code></td><td>길정보 격자 연결 그대로</td><td>${OK('확정')}</td><td class="n">${D.noRoad?'공개판 제외':fmt(L.K2_road_grid)}</td></tr>
+  <tr><td>K-3</td><td>공원 → 기상 격자</td><td><code>geo:sfWithin</code></td><td>공원 대표좌표 → 단기예보 격자(5km)</td><td>${OK('확정')}</td><td class="n">${fmt(L.K3_park_grid.linked)}</td></tr>
+  <tr><td>K-4</td><td>자전거 끝점 → 기상 격자</td><td><code>geo:sfWithin</code></td><td>기점·종점 좌표 각각 → 격자</td><td>${OK('확정')}</td><td class="n">${fmt(bikeEp)}</td></tr>
+  <tr><td>K-5</td><td>자전거 끝점 → 공원</td><td><code>ko:nearbyPlace</code></td><td>공원 대표점까지 직선 250m 이내 전부, 거리(m) 기록</td><td>${DIST('거리 기준')}</td><td class="n">${fmt(L.K5_bicycle_park.links)}</td></tr>
+  <tr><td>기상</td><td>예보 → 격자</td><td><code>dcterms:spatial</code></td><td>${D.wxStatus.mode==='live'?'GitHub Actions가 받은 예보':'기상 JSON-LD'} (격자 ${WX.size}개)</td><td>${OK('확정')}</td><td class="n">${fmt(D.F.length)}묶음</td></tr>
+  <tr><td>미연결</td><td colspan="3">${D.noRoad?'':`길 지점 ${fmt(nEp)}곳 중 공원 없음 ${fmt(nEp-nK1-nHeld)} · `}자전거 끝점 ${fmt(bikeEp)}개 중 250m 안 공원 없음 ${fmt(bikeEp-bikeEpPark)}</td><td>${NONE('미연결')}</td><td class="n"></td></tr>
+  </tbody></table></section>
+  <div class="filters"><select id="kind" aria-label="출발 데이터">${D.noRoad?'':'<option value="road">길 코스에서 출발</option>'}<option value="bike">자전거도로에서 출발</option><option value="park">공원에서 출발</option><option value="grid">기상 격자에서 출발</option></select>
+    <input id="q" type="search" placeholder="이름 검색" aria-label="검색">
+    <label><input type="checkbox" id="wxOnly"> 예보 샘플 격자만</label>
+    <label id="radWrap">길–공원 거리 후보(계산) <select id="rad" aria-label="거리 후보 반경"><option value="0">끄기</option><option value="250">250m</option><option value="500">500m</option><option value="1000">1km</option></select></label>
+    <span class="count" id="count"></span></div>
+  <p class="cap" id="radNote" style="margin:-4px 0 10px"></p>
+  <div class="layout">
+    <section class="card"><h3>목록</h3><p class="cap" id="listCap"></p><div class="list" id="list" role="listbox" aria-label="목록"></div></section>
+    <section class="card"><h3>연결 지도</h3><p class="cap">고른 항목과 연결된 대상만 진하게 그립니다. 회색 점은 다른 공원이고, 점을 누르면 그 항목에서 다시 출발합니다</p>
+      <div class="mapwrap"><canvas class="map" id="map" style="height:520px" aria-label="연결 지도"></canvas><div class="maptools"><button id="mapReset" type="button">전체 보기</button></div></div>
+      <div class="legend">${D.noRoad?'':'<span><i style="background:var(--s1)"></i>길 지점</span>'}<span><i style="background:var(--s2)"></i>공원</span><span><i style="background:var(--s3)"></i>자전거 끝점</span><span><i style="background:var(--other)"></i>다른 공원</span><span><b class="lgline"></b>확정·거리 기준</span><span><b class="lgline dash"></b>후보</span><span><b class="lgcell"></b>기상 격자(5km)</span></div></section>
+    <section class="card detail chain" id="detail" aria-live="polite"></section>
+  </div>`;
+  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(p.tip,e.clientX,e.clientY), onClick:p=>{ if(p.go) go(p.go); }});
+  $('#mapReset').onclick=()=>map.reset();
+  const inWX=c=>c&&WX.has(c);
+  const P=ci.P, B=ci.B, R=D.idx.roads, G=[...ci.grids.values()].sort((a,b)=>(inWX(b.code)-inWX(a.code))||((b.road.length+b.park.length+b.bike.length)-(a.road.length+a.park.length+a.bike.length)));
+  const K={
+    road:{items:R, key:r=>r.id, label:r=>r.name, text:r=>r.name+' '+(r.start?.name||'')+' '+(r.end?.name||''), wx:r=>inWX(r.start?.grid)||inWX(r.end?.grid),
+      meta:r=>{const e=[r.start,r.end].filter(Boolean); const k=e.filter(p=>p.parks.length).length; return `${short(r.sido||'')}${k?' · 공원 확정':''}${e.some(p=>p.held.length)?' · 공원 후보':''}${e.some(p=>inWX(p.grid))?' · 예보 샘플':''}`;}, cap:`길 코스 ${fmt(R.length)}개`},
+    bike:{items:B, key:b=>b.key, label:b=>b.name, text:b=>b.name+' '+b.sigungu+' '+b.sAddr+' '+b.eAddr, wx:b=>inWX(b.gridS)||inWX(b.gridE),
+      meta:b=>`${short(b.sido)} ${b.sigungu} · 250m 안 공원 ${b.near_parks.length}${inWX(b.gridS)||inWX(b.gridE)?' · 예보 샘플':''}`, cap:`자전거도로 ${fmt(B.length)}개`},
+    park:{items:P, key:p=>p.key, label:p=>p.name, text:p=>p.name+' '+p.addr, wx:p=>inWX(p.grid),
+      meta:p=>{const nb=(ci.parkBikes.get(p.key)||[]).length, nr=(ci.parkRoads.get(p.key)||[]).length; return `${p.type} · ${short(p.sido)}${nr?` · 길 ${nr}`:''}${nb?` · 자전거 끝점 ${nb}`:''}${inWX(p.grid)?' · 예보 샘플':''}`;}, cap:`공원 ${fmt(P.length)}곳`},
+    grid:{items:G, key:g=>g.code, label:g=>'격자 '+g.code, text:g=>g.code, wx:g=>inWX(g.code),
+      meta:g=>`길 ${g.road.length} · 공원 ${g.park.length} · 자전거 ${g.bike.length}${inWX(g.code)?` · 예보 ${WX.get(g.code).length}묶음`:''}`, cap:`연결이 있는 격자 ${fmt(G.length)}개 (예보 샘플 격자를 맨 위에)`}};
+  function filtered(){ const k=K[S.kind], q=S.q.trim().toLowerCase(); return k.items.filter(it=>(!S.wxOnly||k.wx(it))&&(!q||k.text(it).toLowerCase().includes(q))); }
+  function go(t){ const [kind,...rest]=t.split(':'); S.kind=kind; S.sel=rest.join(':'); S.q=''; $('#q').value=''; $('#kind').value=kind; refresh(); }
+  function refresh(){ const k=K[S.kind], it=filtered(); $('#radWrap').style.display=S.kind==='road'?'':'none';
+    $('#radNote').textContent = S.kind==='road'&&S.radius? `미리보기: 반경 ${fmt(S.radius)}m로 정하면 길 지점 ${fmt(nEp)}곳 중 ${fmt(ci.previewCount(S.radius))}곳에 공원 후보가 생깁니다. 화면에서 계산한 값이고 links에는 없습니다(길–공원 기준은 아직 결정 전).` : '';
+    $('#listCap').textContent=k.cap; $('#count').textContent=`${fmt(it.length)} / ${fmt(k.items.length)}`;
+    if(!S.sel || !k.items.some(x=>k.key(x)===S.sel)) S.sel = S.kind==='road' ? (R.find(r=>r.start?.parks.length)||R[0]).id : k.key(it[0]||k.items[0]);
+    renderList(it,k.label,k.meta,key=>{S.sel=key; show();},S.sel,k.key); show(); }
+  function parkLink(p){ return p?`<button class="lnk" data-go="park:${esc(p.key)}">${esc(p.name)}</button> <span class="cap">${esc(p.type)} · 격자 ${esc(p.grid)}</span>`:'(공원 정보 없음)'; }
+  function wxBlock(code){ const g=wxGroups(D).get(code);
+    if(!g){ const nn=nearestWx(D,code); return `<div class="step"><div class="h">예보</div><span class="cap">미리 받은 예보가 없는 격자입니다.${nn?` 가장 가까운 예보 격자는 <button class="lnk" data-go="grid:${esc(nn.code)}">${esc(nn.code)}</button>(격자 중심 사이 약 ${nn.km}km)입니다.`:''}</span></div>`; }
+    const fs=g.get(latestRun(g)), [iss,prod]=latestRun(g).split('|');
+    return `<div class="step"><div class="h">예보 · 발표 ${tm(iss)} · ${esc(prod)}</div>${fs.slice(0,6).map(f=>`<div class="wxrow"><b>${esc(f.items.TMP?.text||'–')}</b> ${esc(f.items.SKY?.text||'')}${f.items.PTY&&f.items.PTY.text!=='없음'?' · '+esc(f.items.PTY.text):''}${f.items.POP?' · 강수확률 '+esc(f.items.POP.text):''} <span class="cap">${tm(f.valid)}</span></div>`).join('')}${fs.length>6?`<div class="cap">외 ${fs.length-6}시각</div>`:''}<button class="lnk" data-wx="${esc(code)}">기상 탭에서 전체 보기</button></div>`; }
+  function gridBlock(code,rule){ return `<div class="step"><div class="h">기상 격자</div>${code?`<button class="lnk" data-go="grid:${esc(code)}">${esc(code)}</button> ${OK('확정 · '+rule)}`:NONE('격자 없음')}</div>`+(code?wxBlock(code):''); }
+  function show(){ const k=S.kind, key=S.sel; let html='', pts=[], lines=[], polys=[], bb=[];
+    const s1=css('--s1'), s2=css('--s2'), s3=css('--s3'), oth=css('--other');
+    const add=(p,lat,lon)=>{ if(lat==null) return; pts.push(p); bb.push([lat,lon]); };
+    const cell=c=>{ if(c && !polys.some(x=>x.code===c)){ const q=DFS.cell(c); q.code=c; polys.push(q); if(k==='grid') q.forEach(v=>bb.push(v)); } };
+    const usedPark=new Set(), parkPt=(p,size)=>{ if(!p||usedPark.has(p.key)) return; usedPark.add(p.key); add({lat:p.lat,lon:p.lon,color:s2,alpha:1,size:size||5,ring:true,tip:`<b>${esc(p.name)}</b><br>공원 · ${esc(p.type)} · 격자 ${esc(p.grid)}`,go:'park:'+p.key},p.lat,p.lon); };
+    if(k==='road'){ const r=ci.byRoad.get(key); const same=r.end&&r.start&&(r.end.id===r.start.id||(r.end.name===r.start.name&&r.end.lat===r.start.lat&&r.end.lon===r.start.lon&&String(r.end.parks)===String(r.start.parks)));
+      const E=[['시작',r.start]]; if(r.end&&!same) E.push(['종료',r.end]); else if(r.end) E[0][0]='시작·종료';
+      html=`<h3>${esc(r.name)}</h3><p class="cap">길 코스 · ${esc(r.sido)} · ${r.km??'–'}km → 지점 → 공원 → 격자 → 예보</p>`+E.map(([role,pl])=>{
+        if(!pl) return ''; const lk=pl.parks.map(u=>ci.byPark.get(u.replace('id:park/',''))), hd=pl.held.map(u=>ci.byPark.get(u.replace('id:park/','')));
+        const pv=S.radius&&pl.lat!=null? ci.near(pl.lat,pl.lon,S.radius).filter(x=>!pl.parks.includes('id:park/'+x.p.key)&&!pl.held.includes('id:park/'+x.p.key)) : [];
+        add({lat:pl.lat,lon:pl.lon,color:s1,alpha:1,size:6,ring:true,tip:`<b>${esc(pl.name)}</b><br>${role} 지점 · 좌표 ${GEO_LABEL[pl.geo]||'-'}`},pl.lat,pl.lon); cell(pl.grid);
+        lk.forEach(p=>{ parkPt(p); lines.push({a:[pl.lat,pl.lon],b:[p.lat,p.lon]}); });
+        hd.forEach(p=>{ parkPt(p); lines.push({a:[pl.lat,pl.lon],b:[p.lat,p.lon],dash:true}); });
+        pv.slice(0,12).forEach(x=>{ parkPt(x.p,4); lines.push({a:[pl.lat,pl.lon],b:[x.p.lat,x.p.lon],dash:true,label:fmt(Math.round(x.m))+'m'}); });
+        const parkRows = lk.map(p=>`<div class="row">${parkLink(p)} ${OK('확정 · K-1')}<div class="cap">근거: ${esc(pl.basis)}</div></div>`).join('')
+          + hd.map(p=>`<div class="row">${parkLink(p)} ${CAND('후보 · 보류')}</div>`).join('') + (hd.length?`<div class="cap">이름·주소가 맞는 공원이 ${hd.length}건이라 연결하지 않았습니다(같은 공원 중복 등록으로 보임).</div>`:'')
+          + pv.slice(0,8).map(x=>`<div class="row">${parkLink(x.p)} ${CAND('거리 후보 '+fmt(Math.round(x.m))+'m · 계산')}</div>`).join('') + (pv.length>8?`<div class="cap">외 ${pv.length-8}곳</div>`:'')
+          + (!lk.length&&!hd.length&&!pv.length? `<div class="row">${NONE('공원 미연결')}</div><div class="cap">지점명·주소가 같은 공원이 없습니다.${S.radius?'':' 위의 거리 후보를 켜면 가까운 공원을 볼 수 있습니다.'}</div>`:'');
+        return `<div class="ep"><div class="eh">${role} 지점 · ${esc(pl.name)}</div><div class="cap">${pl.lat!=null?`${pl.lat}, ${pl.lon} · 좌표 ${GEO_LABEL[pl.geo]}`:'좌표 없음'}</div>
+          <div class="step"><div class="h">공원</div>${parkRows}</div>${gridBlock(pl.grid,'K-2')}</div>`; }).join('');
+    } else if(k==='bike'){ const b=ci.byBike.get(key);
+      html=`<h3>${esc(b.name)}</h3><p class="cap">자전거도로 · ${esc(b.sido)} ${esc(b.sigungu)} → 끝점 → 공원 → 격자 → 예보</p>`+[['기점',b.sLat,b.sLon,b.sAddr,b.nearS,b.gridS],['종점',b.eLat,b.eLon,b.eAddr,b.nearE,b.gridE]].map(([role,la,lo,ad,nr,gc])=>{
+        add({lat:la,lon:lo,color:s3,alpha:1,size:6,ring:true,tip:`<b>${esc(b.name)}</b><br>${role}`},la,lo); cell(gc);
+        nr.forEach(([pk,m])=>{ const p=ci.byPark.get(pk); parkPt(p); if(p) lines.push({a:[la,lo],b:[p.lat,p.lon],label:fmt(Math.round(m))+'m'}); });
+        const rows=nr.slice(0,10).map(([pk,m])=>`<div class="row">${parkLink(ci.byPark.get(pk))} ${DIST(fmt(Math.round(m))+'m · K-5')}</div>`).join('')+(nr.length>10?`<div class="cap">외 ${nr.length-10}곳</div>`:'');
+        return `<div class="ep"><div class="eh">${role}</div><div class="cap">${esc(ad||'주소 없음')} · ${la}, ${lo}</div><div class="step"><div class="h">공원 (250m 이내)</div>${rows||`<div class="row">${NONE('250m 안 공원 없음')}</div>`}</div>${gridBlock(gc,'K-4')}</div>`; }).join('');
+      html+=`<p class="cap" style="margin-top:8px">거리는 공원 대표점까지의 직선거리로, 실제 접근로가 있다는 뜻은 아닙니다.</p>`;
+    } else if(k==='park'){ const p=ci.byPark.get(key), rr=ci.parkRoads.get(key)||[], rb=(ci.parkBikes.get(key)||[]).slice().sort((a,b)=>a.m-b.m);
+      parkPt(p,7); cell(p.grid);
+      rr.forEach(pl=>{ add({lat:pl.lat,lon:pl.lon,color:s1,alpha:1,size:5,ring:true,tip:`<b>${esc(pl.name)}</b><br>길 지점`,go:'road:'+ci.eps.get(pl.id).courses[0].r.id},pl.lat,pl.lon); lines.push({a:[pl.lat,pl.lon],b:[p.lat,p.lon]}); });
+      rb.forEach(({b,role,m})=>{ const la=role==='기점'?b.sLat:b.eLat, lo=role==='기점'?b.sLon:b.eLon; add({lat:la,lon:lo,color:s3,alpha:1,size:4,ring:true,tip:`<b>${esc(b.name)}</b><br>자전거 ${role} · ${fmt(Math.round(m))}m`,go:'bike:'+b.key},la,lo); lines.push({a:[la,lo],b:[p.lat,p.lon],label:rb.length<=12?fmt(Math.round(m))+'m':''}); });
+      html=`<h3>${esc(p.name)}</h3><p class="cap">공원 · ${esc(p.type)} · ${esc(p.addr)}</p><div class="ep"><div class="eh">공원 대표점</div><div class="cap">${p.lat}, ${p.lon}</div>${gridBlock(p.grid,'K-3')}</div>
+        <div class="ep"><div class="eh">이 공원으로 들어오는 연결</div>
+        <div class="step"><div class="h">길 지점 (K-1)</div>${rr.length?rr.map(pl=>{const c=ci.eps.get(pl.id).courses; return `<div class="row">${esc(pl.name)} ${OK('확정')}<div class="cap">${c.map(x=>`<button class="lnk" data-go="road:${esc(x.r.id)}">${esc(x.r.name)}</button>(${x.role})`).join(', ')}</div></div>`;}).join(''):NONE('없음')}</div>
+        <div class="step"><div class="h">자전거 끝점 (K-5, 250m 이내)</div>${rb.length?rb.slice(0,12).map(({b,role,m})=>`<div class="row"><button class="lnk" data-go="bike:${esc(b.key)}">${esc(b.name)}</button> <span class="cap">${role}</span> ${DIST(fmt(Math.round(m))+'m')}</div>`).join('')+(rb.length>12?`<div class="cap">외 ${rb.length-12}개</div>`:''):NONE('없음')}</div></div>`;
+    } else { const g=ci.grids.get(key); cell(g.code);
+      g.park.forEach(p=>parkPt(p,4));
+      g.road.forEach(pl=>add({lat:pl.lat,lon:pl.lon,color:s1,alpha:1,size:5,ring:true,tip:`<b>${esc(pl.name)}</b><br>길 지점`,go:'road:'+ci.eps.get(pl.id).courses[0].r.id},pl.lat,pl.lon));
+      g.bike.forEach(({b,role})=>{ const la=role==='기점'?b.sLat:b.eLat, lo=role==='기점'?b.sLon:b.eLon; add({lat:la,lon:lo,color:s3,alpha:1,size:4,ring:true,tip:`<b>${esc(b.name)}</b><br>자전거 ${role}`,go:'bike:'+b.key},la,lo); });
+      const list=(arr,f)=>arr.slice(0,10).map(f).join('')+(arr.length>10?`<div class="cap">외 ${arr.length-10}</div>`:'');
+      html=`<h3>격자 ${esc(g.code)}</h3><p class="cap">기상청 단기예보 격자(5km) · <code>id:grid/kma-dfs/${esc(g.code)}</code></p>${wxBlock(g.code)}
+        <div class="ep"><div class="eh">이 격자 안에 있는 것 (K-2·K-3·K-4)</div>
+        <div class="step"><div class="h">길 지점 ${fmt(g.road.length)}</div>${list(g.road,pl=>`<div class="row"><button class="lnk" data-go="road:${esc(ci.eps.get(pl.id).courses[0].r.id)}">${esc(pl.name)}</button></div>`)||NONE('없음')}</div>
+        <div class="step"><div class="h">공원 ${fmt(g.park.length)}</div>${list(g.park,p=>`<div class="row">${parkLink(p)}</div>`)||NONE('없음')}</div>
+        <div class="step"><div class="h">자전거 끝점 ${fmt(g.bike.length)}</div>${list(g.bike,({b,role})=>`<div class="row"><button class="lnk" data-go="bike:${esc(b.key)}">${esc(b.name)}</button> <span class="cap">${role}</span></div>`)||NONE('없음')}</div></div>`;
+    }
+    $('#detail').innerHTML=html;
+    $('#detail').querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>go(x.dataset.go)));
+    $('#detail').querySelectorAll('[data-wx]').forEach(x=>x.addEventListener('click',()=>{ D.wxFocus=x.dataset.wx; document.querySelector('nav [data-tab=weather]').click(); scrollTo({top:0}); }));
+    document.querySelectorAll('#list button').forEach(x=>x.setAttribute('aria-current',x.dataset.k===S.sel));
+    const ctx=P.filter(p=>p.lat!=null&&!usedPark.has(p.key)).map(p=>({lat:p.lat,lon:p.lon,color:oth,alpha:.28,size:2,tip:`<b>${esc(p.name)}</b><br>다른 공원 · 눌러서 이 공원에서 출발`,go:'park:'+p.key}));
+    const fb=bb.length?[Math.min(...bb.map(v=>v[0])),Math.min(...bb.map(v=>v[1])),Math.max(...bb.map(v=>v[0])),Math.max(...bb.map(v=>v[1]))]:null;
+    map.set(ctx.concat(pts),{lines,polys,fit:fb});
+  }
+  $('#kind').value=S.kind;
+  $('#kind').onchange=e=>{S.kind=e.target.value; S.sel=null; S.q=''; $('#q').value=''; refresh();};
+  $('#q').oninput=e=>{S.q=e.target.value; refresh();};
+  $('#wxOnly').onchange=e=>{S.wxOnly=e.target.checked; S.sel=null; refresh();};
+  $('#rad').onchange=e=>{S.radius=+e.target.value; refresh();};
+  refresh();
+}
+
+/* ---------- 시작 ---------- */
+(async function(){
+  const D=await loadData(); const m=D.idx.meta; D.noRoad=(m.excluded||[]).includes('road');
+  D.F=parseWeather(D.wx); D.WX=new Map(); D.F.forEach(f=>{ if(!D.WX.has(f.grid)) D.WX.set(f.grid,[]); D.WX.get(f.grid).push(f); });
+  $('#buildInfo').textContent=`화면 인덱스 ${m.built}`;
+  const L=m.links;
+  $('#tiles').innerHTML=[
+    D.noRoad?['길 코스','공개 보류','교수님 확인 후 공개']:['길 코스',fmt(D.idx.roads.length),`길정보 v7 · ${fmt(m.triples.road)} 트리플`],
+    ['도시공원',fmt(D.idx.parks.length),`${fmt(m.triples.park)} 트리플`],
+    ['자전거도로',fmt(D.idx.bikes.length),`기점·종점 ${fmt(D.idx.bikes.length*2)} · ${fmt(m.triples.bike)} 트리플`],
+    [D.wxStatus.mode==='live'?'기상 예보':'기상 예보 샘플',`${fmt(D.F.length)}시각`,`격자 ${D.WX.size} · ${D.wxStatus.mode==='live'?'3시간마다 갱신':'과거 예보'}`],
+    ['연결',fmt(L.K1_road_park['연결']+L.K2_road_grid+L.K3_park_grid.linked+L.K4_bicycle_grid.linked+L.K5_bicycle_park.links),`links ${fmt(m.triples.links)} 트리플`],
+    ['검증',m.official_check?'통과':'확인 필요',`<span class="badge ${m.official_check?'ok':''}">rdflib·pyshacl·SPARQL</span>`],
+  ].map(([k,v,n])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
+  $('#srcInfo').innerHTML=`${esc(m.source)} · SHA-256 links ${esc(m.sha256['links_v1.jsonld'])}…, 공원 ${esc(m.sha256['park_link_v1.jsonld'])}…, 자전거 ${esc(m.sha256['bike_link_v1.jsonld'])}… · 원천: 공공데이터포털 전국길정보·전국도시공원정보표준데이터·전국자전거도로표준데이터, 기상청 단기예보`;
+  const tabs={road:roadTab,park:parkTab,bike:bikeTab,weather:weatherTab,connect:connectTab};
+  document.querySelectorAll('nav [role=tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b)); hideTip(); tabs[b.dataset.tab](D); document.querySelectorAll('#sideData .item').forEach(x=>x.setAttribute('aria-current',x.dataset.tab===b.dataset.tab));}));
+  /* 왼쪽 메뉴 */
+  const side=$('#side'), scrim=$('#scrim'), hamb=$('#hamb');
+  const setSide=open=>{side.classList.toggle('open',open); scrim.classList.toggle('open',open); side.setAttribute('aria-hidden',!open); hamb.setAttribute('aria-expanded',open); hamb.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기'); if(open) side.querySelector('.item')?.focus();};
+  hamb.onclick=()=>setSide(!side.classList.contains('open')); $('#sideClose').onclick=()=>setSide(false); scrim.onclick=()=>setSide(false);
+  addEventListener('keydown',e=>{if(e.key==='Escape') setSide(false);});
+  const nF=(D.wx['@graph']||[]).filter(n=>String(n['@id']).startsWith('id:forecast/')).length;
+  const DATA=[['road','길',D.noRoad?'':D.idx.roads.length,D.noRoad?'공개 보류':'코스','전국길정보 v7'],['park','공원',D.idx.parks.length,'곳','전국도시공원정보'],['bike','자전거도로',D.idx.bikes.length,'개','전국자전거도로'],['weather','기상',D.F.length,'시각',`단기예보 · 격자 ${D.WX.size}`],['connect','연결',m.links.K1_road_park['연결']+m.links.K2_road_grid+m.links.K3_park_grid.linked+m.links.K4_bicycle_grid.linked+m.links.K5_bicycle_park.links,'건','네 데이터를 잇는 links']];
+  $('#sideData').innerHTML=DATA.map(([k,name,n,u,d])=>`<button class="item" type="button" data-tab="${k}"><span>${name}<span class="d">${d}</span></span><span class="c">${n===''?'':fmt(n)}${u}</span></button>`).join('');
+  $('#sideData').querySelectorAll('.item').forEach(b=>b.onclick=()=>{document.querySelector(`nav [data-tab=${b.dataset.tab}]`).click(); setSide(false); scrollTo({top:0});});
+  /* 화면 색깔 */
+  const applyTheme=t=>{ if(!['light','gray','ivory','dark'].includes(t)) t='light'; document.documentElement.dataset.theme=t;
+    $('#swatches').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===t));
+    try{localStorage.setItem('runsense-theme',t);}catch(e){} const cur=document.querySelector('nav [aria-selected=true]'); if(cur) cur.click(); };
+  $('#swatches').querySelectorAll('button').forEach(b=>b.onclick=()=>applyTheme(b.dataset.theme));
+  let saved='light'; try{saved=localStorage.getItem('runsense-theme')||'light';}catch(e){}
+  document.documentElement.dataset.theme=['light','gray','ivory','dark'].includes(saved)?saved:'light';
+  $('#swatches').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===document.documentElement.dataset.theme));
+  document.querySelector(`nav [data-tab=${D.noRoad?'park':'road'}]`).click();
+})();
+</script>
+</body>
+</html>

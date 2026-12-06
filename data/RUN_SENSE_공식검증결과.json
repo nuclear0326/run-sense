@@ -1,0 +1,65 @@
+{
+  "zip_sha256": "424ce15489d47c2387daf515449966e024d821f6aae24b377094c8561418691e",
+  "timings_sec": {
+    "parse_roadtour_all_v7": 7.7,
+    "parse_links_v1": 56.9,
+    "parse_park_link_v1": 28.0,
+    "parse_bike_link_v1": 24.4,
+    "shacl_길정보 v7": 15.0,
+    "shacl_links 단독": 40.5,
+    "shacl_네 그래프 합침": 26.1,
+    "sparql_load": 1.8,
+    "sparql_Q1": 0.0,
+    "sparql_Q2": 0.0,
+    "sparql_Q3": 0.4,
+    "sparql_Q4": 0.3,
+    "sparql_Q5": 0.4
+  },
+  "rdflib": "7.6.0",
+  "pyshacl": "0.40.2",
+  "pyoxigraph": "0.5.13",
+  "parse": {
+    "roadtour_all_v7": {
+      "turtle_triples": 83449,
+      "jsonld_triples": 83449,
+      "blank_nodes": false,
+      "same_graph": true,
+      "method": "트리플 집합 비교(빈 노드 없음)"
+    },
+    "links_v1": {
+      "turtle_triples": 621708,
+      "jsonld_triples": 621708,
+      "blank_nodes": false,
+      "same_graph": true,
+      "method": "트리플 집합 비교(빈 노드 없음)"
+    },
+    "park_link_v1": {
+      "turtle_triples": 276695,
+      "jsonld_triples": 276695,
+      "blank_nodes": false,
+      "same_graph": true,
+      "method": "트리플 집합 비교(빈 노드 없음)"
+    },
+    "bike_link_v1": {
+      "turtle_triples": 229467,
+      "jsonld_triples": 229467,
+      "blank_nodes": false,
+      "same_graph": true,
+      "method": "트리플 집합 비교(빈 노드 없음)"
+    }
+  },
+  "shacl": {
+    "길정보 v7": true,
+    "links 단독": true,
+    "네 그래프 합침": true
+  },
+  "merged_triples": 1211319,
+  "sparql": {
+    "Q1 주변 연결 근거 기록에 거리가 없음": 0,
+    "Q2 주변 연결이 아닌 근거 기록에 거리가 있음": 0,
+    "Q3 근거 기록이 가리키는 트리플이 그래프에 없음": 0,
+    "Q4 근거 기록이 없는 직접 연결 트리플": 0,
+    "Q5 같은 직접 트리플에 근거 기록이 2개 이상": 0
+  },
+  "all_passed": true
+}

@@ -1,0 +1,78 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ko: <https://example.org/knowledgemap/vocab/> .
+@prefix dt: <https://www.datatourisme.fr/ontology/core#> .
+@prefix schema: <http://schema.org/> .
+@prefix locn: <http://www.w3.org/ns/locn#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix addrtype: <https://example.org/knowledgemap/concept/address/> .
+@prefix geocode: <https://example.org/knowledgemap/concept/geocode/> .
+@prefix shape: <https://example.org/knowledgemap/shapes/v7/> .
+
+# 길정보 매핑표 v7 적용 범위 검사. DATAtourisme 전체 요건 검증이 아니다.
+# 추론 없이 실행한다(inference none). 통과가 모든 값의 사실 확인을 뜻하지 않는다.
+# 보류·생략된 값(시간 145, 주소 보류 53)은 속성이 없을 수 있다. 경유 목록은 656코스에만 있다.
+
+shape:Course a sh:NodeShape ; sh:targetClass dt:Tour ;
+ sh:property [ sh:path rdf:type ; sh:hasValue schema:TouristTrip ] ;
+ sh:property [ sh:path rdfs:label ; sh:datatype rdf:langString ; sh:languageIn ("ko") ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path rdfs:comment ; sh:datatype rdf:langString ; sh:maxCount 1 ] ;
+ sh:property [ sh:path ko:routeText ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dt:tourDistance ; sh:datatype xsd:float ; sh:minExclusive 0 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dt:duration ; sh:datatype xsd:positiveInteger ; sh:minInclusive 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dt:isLocatedAt ; sh:nodeKind sh:IRI ; sh:class schema:Place ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dt:arrivedAt ; sh:nodeKind sh:IRI ; sh:class schema:Place ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:itinerary ; sh:nodeKind sh:IRI ; sh:class schema:ItemList ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dt:hasManagementContact ; sh:nodeKind sh:IRI ; sh:class schema:Organization ; sh:maxCount 1 ] .
+
+shape:ManagementAgent a sh:NodeShape ; sh:targetObjectsOf dt:hasManagementContact ;
+ sh:class dt:Agent ;
+ sh:property [ sh:path schema:name ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:telephone ; sh:datatype xsd:string ; sh:minLength 1 ; sh:maxCount 1 ] .
+
+shape:Place a sh:NodeShape ; sh:targetClass schema:Place ;
+ sh:property [ sh:path schema:name ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:alternateName ; sh:datatype rdf:langString ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:geo ; sh:nodeKind sh:IRI ; sh:class schema:GeoCoordinates ; sh:maxCount 1 ] ;
+ sh:property [ sh:path locn:address ; sh:nodeKind sh:IRI ; sh:class locn:Address ; sh:maxCount 2 ] .
+
+shape:Geo a sh:NodeShape ; sh:targetClass schema:GeoCoordinates ;
+ sh:property [ sh:path schema:latitude ; sh:datatype xsd:decimal ; sh:minInclusive 33 ; sh:maxInclusive 39 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:longitude ; sh:datatype xsd:decimal ; sh:minInclusive 124 ; sh:maxInclusive 132 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dcterms:type ; sh:in (geocode:confirmed geocode:reference geocode:approximate) ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:AddressLink a sh:NodeShape ; sh:targetObjectsOf locn:address ; sh:class locn:Address ;
+ sh:property [ sh:path locn:fullAddress ; sh:datatype xsd:string ; sh:minLength 1 ; sh:pattern "^[^\\[]*$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path dcterms:type ; sh:in (addrtype:road addrtype:lot) ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:List a sh:NodeShape ; sh:targetObjectsOf schema:itinerary ;
+ sh:property [ sh:path schema:itemListElement ; sh:minCount 2 ; sh:nodeKind sh:IRI ; sh:class schema:ListItem ] ;
+ sh:sparql [ sh:message "한 목록에서 position은 중복될 수 없습니다."@ko ;
+ sh:select """PREFIX schema: <http://schema.org/>
+ SELECT $this WHERE { $this schema:itemListElement ?a, ?b .
+ ?a schema:position ?p . ?b schema:position ?p . FILTER(?a != ?b) }""" ] .
+
+shape:ListItem a sh:NodeShape ; sh:targetObjectsOf schema:itemListElement ;
+ sh:property [ sh:path schema:position ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:item ; sh:nodeKind sh:IRI ; sh:class schema:Place ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:SourceRecord a sh:NodeShape ; sh:targetClass schema:CreativeWork ;
+ sh:property [ sh:path schema:about ; sh:nodeKind sh:IRI ; sh:class dt:Tour ; sh:minCount 1 ] ;
+ sh:property [ sh:path ko:dataReferenceDate ; sh:datatype xsd:date ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:provider ; sh:nodeKind sh:IRI ; sh:class schema:Organization ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:Provider a sh:NodeShape ; sh:targetObjectsOf schema:provider ;
+ sh:property [ sh:path schema:name ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:identifier ; sh:datatype xsd:string ; sh:minLength 1 ; sh:maxCount 1 ] .
+
+shape:Dataset a sh:NodeShape ; sh:targetClass schema:Dataset ;
+ sh:property [ sh:path schema:name ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:version ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:dateCreated ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:isBasedOn ; sh:nodeKind sh:IRI ; sh:class schema:MediaObject ; sh:minCount 1 ] .
+
+shape:InputFile a sh:NodeShape ; sh:targetObjectsOf schema:isBasedOn ;
+ sh:property [ sh:path schema:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path schema:sha256 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] .

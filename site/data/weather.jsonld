@@ -1,0 +1,758 @@
+{
+  "@context": {
+    "id": "https://example.org/knowledgemap/id/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "ko": "https://example.org/knowledgemap/vocab/",
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@graph": [
+    {
+      "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127",
+      "dcterms:type": {
+        "@id": "https://example.org/knowledgemap/concept/process/forecast"
+      },
+      "dcterms:spatial": {
+        "@id": "id:grid/kma-dfs/60-127"
+      },
+      "dcterms:issued": {
+        "@value": "2026-12-02T23:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:valid": {
+        "@value": "2026-12-03T00:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:hasPart": [
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/TMP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/TMP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "11",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG_C"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/air_temperature/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/UUU",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/UUU"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "-0.7",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/VVV",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/VVV"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "0.2",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/VEC",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/VEC"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "108",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/WSD",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WSD"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "0.9",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/wind_speed/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/SKY",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/SKY"
+          },
+          "rdf:value": {
+            "@id": "https://example.org/knowledgemap/concept/weather/SKY/4"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/PTY",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/PTY"
+          },
+          "rdf:value": {
+            "@id": "https://example.org/knowledgemap/concept/weather/PTY/1"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/POP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/POP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "60",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/WAV",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WAV"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "0",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/PCP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/PCP"
+          },
+          "rdf:value": {
+            "@value": "1mm 미만",
+            "@language": "ko"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/REH",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/REH"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "85",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/relative_humidity/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120300/60-127/SNO",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/SNO"
+          },
+          "rdf:value": {
+            "@value": "적설없음",
+            "@language": "ko"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127",
+      "dcterms:type": {
+        "@id": "https://example.org/knowledgemap/concept/process/forecast"
+      },
+      "dcterms:spatial": {
+        "@id": "id:grid/kma-dfs/60-127"
+      },
+      "dcterms:issued": {
+        "@value": "2026-12-02T23:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:valid": {
+        "@value": "2026-12-03T01:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:hasPart": [
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/TMP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/TMP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "11",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG_C"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/air_temperature/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/UUU",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/UUU"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "-0.4",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/VVV",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/VVV"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "0.8",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/VEC",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/VEC"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "146",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/WSD",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WSD"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "1",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/wind_speed/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/SKY",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/SKY"
+          },
+          "rdf:value": {
+            "@id": "https://example.org/knowledgemap/concept/weather/SKY/4"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/PTY",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/PTY"
+          },
+          "rdf:value": {
+            "@id": "https://example.org/knowledgemap/concept/weather/PTY/0"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/POP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/POP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "30",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/WAV",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WAV"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "0",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M"
+            }
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/PCP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/PCP"
+          },
+          "rdf:value": {
+            "@value": "강수없음",
+            "@language": "ko"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/REH",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/REH"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "90",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/relative_humidity/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-vilage/2026120223/2026120301/60-127/SNO",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/SNO"
+          },
+          "rdf:value": {
+            "@value": "적설없음",
+            "@language": "ko"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/55-91",
+      "dcterms:type": {
+        "@id": "https://example.org/knowledgemap/concept/process/forecast"
+      },
+      "dcterms:spatial": {
+        "@id": "id:grid/kma-dfs/55-91"
+      },
+      "dcterms:issued": {
+        "@value": "2026-11-29T23:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:valid": {
+        "@value": "2026-11-30T00:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:hasPart": [
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/55-91/TMP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/TMP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "4.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG_C"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/air_temperature/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/55-91/WSD",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WSD"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "3.60",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/wind_speed/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/55-91/REH",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/REH"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "75.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/relative_humidity/"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/60-127",
+      "dcterms:type": {
+        "@id": "https://example.org/knowledgemap/concept/process/forecast"
+      },
+      "dcterms:spatial": {
+        "@id": "id:grid/kma-dfs/60-127"
+      },
+      "dcterms:issued": {
+        "@value": "2026-11-29T23:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:valid": {
+        "@value": "2026-11-30T00:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:hasPart": [
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/60-127/TMP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/TMP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "3.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG_C"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/air_temperature/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/60-127/WSD",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WSD"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "1.60",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/wind_speed/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113000/60-127/REH",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/REH"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "75.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/relative_humidity/"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/55-91",
+      "dcterms:type": {
+        "@id": "https://example.org/knowledgemap/concept/process/forecast"
+      },
+      "dcterms:spatial": {
+        "@id": "id:grid/kma-dfs/55-91"
+      },
+      "dcterms:issued": {
+        "@value": "2026-11-29T23:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:valid": {
+        "@value": "2026-11-30T02:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:hasPart": [
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/55-91/TMP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/TMP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "4.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG_C"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/air_temperature/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/55-91/WSD",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WSD"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "3.70",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/wind_speed/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/55-91/REH",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/REH"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "75.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/relative_humidity/"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/60-127",
+      "dcterms:type": {
+        "@id": "https://example.org/knowledgemap/concept/process/forecast"
+      },
+      "dcterms:spatial": {
+        "@id": "id:grid/kma-dfs/60-127"
+      },
+      "dcterms:issued": {
+        "@value": "2026-11-29T23:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:valid": {
+        "@value": "2026-11-30T02:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:hasPart": [
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/60-127/TMP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/TMP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "3.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG_C"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/air_temperature/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/60-127/WSD",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/WSD"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "1.90",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/M-PER-SEC"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/wind_speed/"
+          }
+        },
+        {
+          "@id": "id:forecast/kma-dfs-short/2026112923/2026113002/60-127/REH",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/REH"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "75.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/PERCENT"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/relative_humidity/"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "id:forecast/kma-dfs-short/2026120123/2026120201/28-7",
+      "dcterms:type": {
+        "@id": "https://example.org/knowledgemap/concept/process/forecast"
+      },
+      "dcterms:spatial": {
+        "@id": "id:grid/kma-dfs/28-7"
+      },
+      "dcterms:issued": {
+        "@value": "2026-12-01T23:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:valid": {
+        "@value": "2026-12-02T01:00:00+09:00",
+        "@type": "xsd:dateTime"
+      },
+      "dcterms:hasPart": [
+        {
+          "@id": "id:forecast/kma-dfs-short/2026120123/2026120201/28-7/TMP",
+          "dcterms:type": {
+            "@id": "https://example.org/knowledgemap/concept/weather/TMP"
+          },
+          "rdf:value": {
+            "@type": "qudt:QuantityValue",
+            "qudt:numericValue": {
+              "@value": "19.00",
+              "@type": "xsd:decimal"
+            },
+            "qudt:unit": {
+              "@id": "http://qudt.org/vocab/unit/DEG_C"
+            }
+          },
+          "dcterms:subject": {
+            "@id": "http://vocab.nerc.ac.uk/standard_name/air_temperature/"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "id:grid/kma-dfs/60-127",
+      "ko:gridX": 60,
+      "ko:gridY": 127
+    },
+    {
+      "@id": "id:grid/kma-dfs/55-91",
+      "ko:gridX": 55,
+      "ko:gridY": 91
+    },
+    {
+      "@id": "id:grid/kma-dfs/28-7",
+      "ko:gridX": 28,
+      "ko:gridY": 7
+    }
+  ]
+}

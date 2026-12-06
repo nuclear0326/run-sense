@@ -1,0 +1,163 @@
+{
+ "date": "2026-12-06",
+ "rule": "최종 파일은 작업 판(v1)과 바이트 단위로 같다. 판 정보는 파일 안 데이터셋 노드와 이 목록에 있다.",
+ "work_manifest_sha256": "4ca521c9d6a248828d4bc55f85acac8f781ac5da4e633f2916cdf2efbd0b2fec",
+ "files": [
+  {
+   "work_file": "result/links_v1.jsonld",
+   "release_file": "links.jsonld",
+   "sha256": "5e1f4ef43b3e6bb13ad774b7d54fb76cbb94aac60c2631a5e5c677c63301eac0",
+   "bytes": 54679078
+  },
+  {
+   "work_file": "result/links_v1.ttl",
+   "release_file": "links.ttl",
+   "sha256": "1b56c75075d7c56f9e1e48f93d02b0bd0c545045baed4b1fdf007207684bcda2",
+   "bytes": 53947551
+  },
+  {
+   "work_file": "result/park_link_v1.jsonld",
+   "release_file": "park_link.jsonld",
+   "sha256": "7d5594977db9c213305cdaca52830a1f0b1ef5cf917fa67c378b6b72497877e5",
+   "bytes": 14140984
+  },
+  {
+   "work_file": "result/park_link_v1.ttl",
+   "release_file": "park_link.ttl",
+   "sha256": "c75671d77a5302f817970d53f968ce6e2b452583a888394951f7415ce0b26d8e",
+   "bytes": 12527238
+  },
+  {
+   "work_file": "result/bike_link_v1.jsonld",
+   "release_file": "bike_link.jsonld",
+   "sha256": "af030e3bb1fa1e47d9f0fba05e7349d30940ec38bad3883989cd40b967b1bc56",
+   "bytes": 16548463
+  },
+  {
+   "work_file": "result/bike_link_v1.ttl",
+   "release_file": "bike_link.ttl",
+   "sha256": "dcdedc252245430f31f7d55a3cbd536d75394acef92f8be1f0c1c1ab140745d8",
+   "bytes": 14683747
+  },
+  {
+   "work_file": "result/split/links_bicycle_grid_direct_v1.jsonld",
+   "release_file": "split/links_bicycle_grid_direct.jsonld",
+   "sha256": "a672163a638d43435860572338bcacd9c6048596a0ab3a22b4fc3f4129e3fa4a",
+   "bytes": 3430955
+  },
+  {
+   "work_file": "result/split/links_bicycle_grid_evidence_v1.jsonld",
+   "release_file": "split/links_bicycle_grid_evidence.jsonld",
+   "sha256": "4e64952c1c986b0106fd3bc313ce00e4fa4e47280b188d6754d11dbadb210d78",
+   "bytes": 17823319
+  },
+  {
+   "work_file": "result/split/links_bicycle_park_direct_v1.jsonld",
+   "release_file": "split/links_bicycle_park_direct.jsonld",
+   "sha256": "def28147613af704bd22186bade9fcf12f0487d8559f5586576a0b2927fe2b40",
+   "bytes": 2098201
+  },
+  {
+   "work_file": "result/split/links_bicycle_park_evidence_v1.jsonld",
+   "release_file": "split/links_bicycle_park_evidence.jsonld",
+   "sha256": "277272aad019d1ec23dc86d750cdff99bf76cb66f6cef3a6a9b28601bbd47ce8",
+   "bytes": 14972794
+  },
+  {
+   "work_file": "result/split/links_index_v1.jsonld",
+   "release_file": "split/links_index.jsonld",
+   "sha256": "c3ff010481cac0910823ebdde69c3fc62c057754b3199b41fcfbb4c5f0d3ed61",
+   "bytes": 1499
+  },
+  {
+   "work_file": "result/split/links_park_grid_direct_v1.jsonld",
+   "release_file": "split/links_park_grid_direct.jsonld",
+   "sha256": "ea6a7a573795f904166a1d98ca591067c1991fe12692aa571c9f021427850880",
+   "bytes": 2278211
+  },
+  {
+   "work_file": "result/split/links_park_grid_evidence_v1.jsonld",
+   "release_file": "split/links_park_grid_evidence.jsonld",
+   "sha256": "ff2b5259d31ad6c71f3016bc5be93cc3cd2bb23490d274d11eb80d197e25ef0d",
+   "bytes": 12427460
+  },
+  {
+   "work_file": "result/split/links_road_grid_direct_v1.jsonld",
+   "release_file": "split/links_road_grid_direct.jsonld",
+   "sha256": "aa27ffe139108bdbd824c5b219530b18575364f0e86b2a38897ed9123d31ebcb",
+   "bytes": 400738
+  },
+  {
+   "work_file": "result/split/links_road_grid_evidence_v1.jsonld",
+   "release_file": "split/links_road_grid_evidence.jsonld",
+   "sha256": "f5a2aeb1c3595782832390d20050e4e1e0ef9b4ff67db00304335e584d4a3966",
+   "bytes": 2053070
+  },
+  {
+   "work_file": "result/split/links_road_park_direct_v1.jsonld",
+   "release_file": "split/links_road_park_direct.jsonld",
+   "sha256": "fcad9e478fb141b3d0f9f5c02f423d423252c7b37cb17bf0e7a61eb82b845736",
+   "bytes": 2750
+  },
+  {
+   "work_file": "result/split/links_road_park_evidence_v1.jsonld",
+   "release_file": "split/links_road_park_evidence.jsonld",
+   "sha256": "0fcdcf7845c77b7da8d144d43cf70cf7e1687ae20b3f5d5e679bb3e05694f1ce",
+   "bytes": 10529
+  },
+  {
+   "work_file": "inp/road/roadtour_all_v7.jsonld",
+   "release_file": "roadtour_all_v7.jsonld",
+   "sha256": "c03e4ee11ad6df8bbf59a9b8203b79835579169e335438f91ee156316362aa77",
+   "bytes": 7508430
+  },
+  {
+   "work_file": "inp/weather.jsonld",
+   "release_file": "기상예보_샘플.jsonld",
+   "sha256": "d88d9a14cc197dc1b880eeb71edc8e2b78daa1e870bf970205fab0ec6e3c26bd",
+   "bytes": 24731
+  },
+  {
+   "work_file": "result_checks/RUN_SENSE_공식검증결과.json",
+   "release_file": "RUN_SENSE_공식검증결과.json",
+   "sha256": "735d470090dda0e0739db32593e93a97112449dde0fc97e8ad60734232c5ec3a",
+   "bytes": 1900
+  },
+  {
+   "work_file": "vocab/ko_vocabulary_link_v1.ttl",
+   "release_file": "vocab/ko_vocabulary_link_v1.ttl",
+   "sha256": "64a7127dfd3b52453aa7a686e9ef782f71dfedab831b7a7a64853f48f1a9d002",
+   "bytes": 3910
+  },
+  {
+   "work_file": "vocab/links_shapes_merged_v1.ttl",
+   "release_file": "vocab/links_shapes_merged_v1.ttl",
+   "sha256": "6bb2c523fb7df2665bd600884984184de482212c0415a951f2703f680dfb73a0",
+   "bytes": 2622
+  },
+  {
+   "work_file": "vocab/links_shapes_v1.ttl",
+   "release_file": "vocab/links_shapes_v1.ttl",
+   "sha256": "1cb640528563463572543ed9608eec26f3786faca0f275ceaee433475d636bbb",
+   "bytes": 2866
+  },
+  {
+   "work_file": "vocab/links_sparql_checks_v1.rq",
+   "release_file": "vocab/links_sparql_checks_v1.rq",
+   "sha256": "118555aee830a9a660630e84b5293bb27afdc5b3f434078360ad5ca0cf113258",
+   "bytes": 2431
+  },
+  {
+   "work_file": "/sessions/rcw-01wgvzr3bftpv6kwqznnqscp/mnt/새 폴더/통합/근거자료/06_JSON-LD_v7/vocab/ko_vocabulary_v7.ttl",
+   "release_file": "vocab/ko_vocabulary_v7.ttl",
+   "sha256": "3583f7cd048b2da634e02864797b14ce2b75c351a25a96a0ccdc2db5c1c687cb",
+   "bytes": 4804
+  },
+  {
+   "work_file": "/sessions/rcw-01wgvzr3bftpv6kwqznnqscp/mnt/새 폴더/통합/근거자료/06_JSON-LD_v7/vocab/roadtour_shapes_v7.ttl",
+   "release_file": "vocab/roadtour_shapes_v7.ttl",
+   "sha256": "cec4f51a518295646c7e9616c30c2843219bb29f77db991de2e10d75e4033809",
+   "bytes": 5909
+  }
+ ]
+}
