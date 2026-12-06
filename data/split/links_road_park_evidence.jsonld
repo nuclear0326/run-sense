@@ -1,0 +1,285 @@
+{
+ "@context": {
+  "id": "https://example.org/knowledgemap/id/",
+  "ko": "https://example.org/knowledgemap/vocab/",
+  "addrtype": "https://example.org/knowledgemap/concept/address/",
+  "geocode": "https://example.org/knowledgemap/concept/geocode/",
+  "schema": "http://schema.org/",
+  "dt": "https://www.datatourisme.fr/ontology/core#",
+  "locn": "http://www.w3.org/ns/locn#",
+  "dcterms": "http://purl.org/dc/terms/",
+  "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "xsd": "http://www.w3.org/2001/XMLSchema#",
+  "geo": "http://www.opengis.net/ont/geosparql#",
+  "wgs84": "http://www.w3.org/2003/01/geo/wgs84_pos#"
+ },
+ "@graph": [
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000052-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-04944"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000052-end"
+   },
+   "ko:matchBasis": "지점명 '옥구공원' + 도로명 '경기도 시흥시 서해안로 277' + 지번 '경기도 시흥시 정왕동 2138' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000052-start",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-04944"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000052-start"
+   },
+   "ko:matchBasis": "지점명 '옥구공원' + 도로명 '경기도 시흥시 서해안로 277' + 지번 '경기도 시흥시 정왕동 2138' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000082-start",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-15899"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000082-start"
+   },
+   "ko:matchBasis": "지점명 '부산진성공원' + 도로명 '부산광역시 동구 자성로 99' + 지번 '부산광역시 동구 범일동 590-5' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000297-start",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-01351"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000297-start"
+   },
+   "ko:matchBasis": "지점명 '설봉공원' + 도로명 '경기도 이천시 경충대로2709번길 128' + 지번 '경기도 이천시 관고동 356' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000335-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-05349"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000335-end"
+   },
+   "ko:matchBasis": "지점명 '광교호수공원' + 지번 '경기도 수원시 영통구 하동 1023' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000335-start",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-05349"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000335-start"
+   },
+   "ko:matchBasis": "지점명 '광교호수공원' + 지번 '경기도 수원시 영통구 하동 1023' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000337-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-05349"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000337-end"
+   },
+   "ko:matchBasis": "지점명 '광교호수공원' + 지번 '경기도 수원시 영통구 하동 1023' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000371-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-14478"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000371-end"
+   },
+   "ko:matchBasis": "지점명 '거제체육공원' + 지번 '부산광역시 연제구 거제동 1468-13' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000490-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-00129"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000490-end"
+   },
+   "ko:matchBasis": "지점명 '내리문화공원' + 지번 '경기도 평택시 팽성읍 내리 260' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000636-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-15666"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000636-end"
+   },
+   "ko:matchBasis": "지점명 '해오름어린이공원' + 도로명 '경기도 군포시 군포로476번길 58-12' + 지번 '경기도 군포시 당동 980-2' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000637-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-15602"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000637-end"
+   },
+   "ko:matchBasis": "지점명 '도장공원' + 지번 '경기도 군포시 산본동 1145-7' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000658-start",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-15694"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000658-start"
+   },
+   "ko:matchBasis": "지점명 '명동문화공원' + 지번 '서울특별시 중구 저동1가 91-2' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000783-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-15508"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000783-end"
+   },
+   "ko:matchBasis": "지점명 '효창공원' + 지번 '서울특별시 용산구 효창동 255' 일치, 후보 1"
+  },
+  {
+   "@id": "id:link/roadtour-park/RT-aaa88a8fae4de906-000952-end",
+   "@type": "rdf:Statement",
+   "dcterms:date": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "dcterms:source": "길정보 R27 길정보_최종정제_R27.csv (7af47d7e…) · roadtour_all_v8.jsonld (좌표: 국토교통부 브이월드 지오코더) / urban_park_new_csv.jsonld (SHA-256 39c0b533…)",
+   "rdf:object": {
+    "@id": "id:park/PK-39c0b533c1306b70-17699"
+   },
+   "rdf:predicate": {
+    "@id": "schema:containedInPlace"
+   },
+   "rdf:subject": {
+    "@id": "id:place/RT-aaa88a8fae4de906-000952-end"
+   },
+   "ko:matchBasis": "지점명 '칠천량해전공원' + 도로명 '경상남도 거제시 하청면 칠천로 265-39' + 지번 '경상남도 거제시 하청면 연구리 418-2' 일치, 후보 1"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "@context": {
+  "id": "https://example.org/knowledgemap/id/",
+  "ko": "https://example.org/knowledgemap/vocab/",
+  "addrtype": "https://example.org/knowledgemap/concept/address/",
+  "geocode": "https://example.org/knowledgemap/concept/geocode/",
+  "schema": "http://schema.org/",
+  "dt": "https://www.datatourisme.fr/ontology/core#",
+  "locn": "http://www.w3.org/ns/locn#",
+  "dcterms": "http://purl.org/dc/terms/",
+  "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "xsd": "http://www.w3.org/2001/XMLSchema#",
+  "geo": "http://www.opengis.net/ont/geosparql#",
+  "wgs84": "http://www.w3.org/2003/01/geo/wgs84_pos#"
+ },
+ "@graph": [
+  {
+   "@id": "id:dataset/runsense-links-v1",
+   "@type": "schema:Dataset",
+   "schema:dateCreated": {
+    "@value": "2026-12-06",
+    "@type": "xsd:date"
+   },
+   "schema:description": {
+    "@value": "길정보·공원·자전거도로·기상 사이의 연결. 관계마다 직접 트리플과 rdf:Statement 근거 기록을 둔다. 길정보 좌표는 카카오 응답 기반이라 과제 제출용 내부 자료로만 쓴다.",
+    "@language": "ko"
+   },
+   "schema:isBasedOn": [
+    {
+     "@id": "id:dataset/bicycle-road-link-v1"
+    },
+    {
+     "@id": "id:dataset/roadtour-r27-v7"
+    },
+    {
+     "@id": "id:dataset/urban-park-link-v1"
+    }
+   ],
+   "schema:name": {
+    "@value": "RUN SENSE 네 데이터 연결 links v1",
+    "@language": "ko"
+   },
+   "schema:version": "links v1"
+  }
+ ]
+}

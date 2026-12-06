@@ -1,19 +1,19 @@
 {
  "date": "2026-12-06",
  "rule": "최종 파일은 작업 판(v1)과 바이트 단위로 같다. 판 정보는 파일 안 데이터셋 노드와 이 목록에 있다.",
- "work_manifest_sha256": "4ca521c9d6a248828d4bc55f85acac8f781ac5da4e633f2916cdf2efbd0b2fec",
+ "work_manifest_sha256": "df4a6298fd8788fb9f9cb09549217d04d676708ff1b308923f11e381ca987640",
  "files": [
   {
    "work_file": "result/links_v1.jsonld",
    "release_file": "links.jsonld",
-   "sha256": "5e1f4ef43b3e6bb13ad774b7d54fb76cbb94aac60c2631a5e5c677c63301eac0",
-   "bytes": 54679078
+   "sha256": "a52f1a3b7e8ffcf38142c165198904c32ef779414b310ae2dcb31b1e17318299",
+   "bytes": 54744061
   },
   {
    "work_file": "result/links_v1.ttl",
    "release_file": "links.ttl",
-   "sha256": "1b56c75075d7c56f9e1e48f93d02b0bd0c545045baed4b1fdf007207684bcda2",
-   "bytes": 53947551
+   "sha256": "cb62295fd658fa9e76b56f5b9e5ac2d514d13274e8737f93fdf11aedd87ef8a8",
+   "bytes": 54012334
   },
   {
    "work_file": "result/park_link_v1.jsonld",
@@ -84,14 +84,14 @@
   {
    "work_file": "result/split/links_road_grid_direct_v1.jsonld",
    "release_file": "split/links_road_grid_direct.jsonld",
-   "sha256": "aa27ffe139108bdbd824c5b219530b18575364f0e86b2a38897ed9123d31ebcb",
-   "bytes": 400738
+   "sha256": "b5e584709cd6d2c777796e0af4cb158aa9413b25a50c7431ce71a245fd9aca34",
+   "bytes": 393508
   },
   {
    "work_file": "result/split/links_road_grid_evidence_v1.jsonld",
    "release_file": "split/links_road_grid_evidence.jsonld",
-   "sha256": "f5a2aeb1c3595782832390d20050e4e1e0ef9b4ff67db00304335e584d4a3966",
-   "bytes": 2053070
+   "sha256": "3216d14fec40df9a1793a0b2f26f8245ab88baf2c217efd2316ee7ff27c7fd0c",
+   "bytes": 2123920
   },
   {
    "work_file": "result/split/links_road_park_direct_v1.jsonld",
@@ -102,14 +102,14 @@
   {
    "work_file": "result/split/links_road_park_evidence_v1.jsonld",
    "release_file": "split/links_road_park_evidence.jsonld",
-   "sha256": "0fcdcf7845c77b7da8d144d43cf70cf7e1687ae20b3f5d5e679bb3e05694f1ce",
-   "bytes": 10529
+   "sha256": "fe94168ccbcc723304e3fadb26c97388f2f9a9a8e09198a7fed181f516d8253c",
+   "bytes": 11257
   },
   {
-   "work_file": "inp/road/roadtour_all_v7.jsonld",
-   "release_file": "roadtour_all_v7.jsonld",
-   "sha256": "c03e4ee11ad6df8bbf59a9b8203b79835579169e335438f91ee156316362aa77",
-   "bytes": 7508430
+   "work_file": "inp/road/roadtour_all_v8.jsonld",
+   "release_file": "roadtour_all_v8.jsonld",
+   "sha256": "92e92e546dcd9bbac587571ce0490bb6d28dd996e2318e408116aaa92c0b9225",
+   "bytes": 7494207
   },
   {
    "work_file": "inp/weather.jsonld",
@@ -146,18 +146,6 @@
    "release_file": "vocab/links_sparql_checks_v1.rq",
    "sha256": "118555aee830a9a660630e84b5293bb27afdc5b3f434078360ad5ca0cf113258",
    "bytes": 2431
-  },
-  {
-   "work_file": "/sessions/rcw-01wgvzr3bftpv6kwqznnqscp/mnt/새 폴더/통합/근거자료/06_JSON-LD_v7/vocab/ko_vocabulary_v7.ttl",
-   "release_file": "vocab/ko_vocabulary_v7.ttl",
-   "sha256": "3583f7cd048b2da634e02864797b14ce2b75c351a25a96a0ccdc2db5c1c687cb",
-   "bytes": 4804
-  },
-  {
-   "work_file": "/sessions/rcw-01wgvzr3bftpv6kwqznnqscp/mnt/새 폴더/통합/근거자료/06_JSON-LD_v7/vocab/roadtour_shapes_v7.ttl",
-   "release_file": "vocab/roadtour_shapes_v7.ttl",
-   "sha256": "cec4f51a518295646c7e9616c30c2843219bb29f77db991de2e10d75e4033809",
-   "bytes": 5909
   }
  ]
 }

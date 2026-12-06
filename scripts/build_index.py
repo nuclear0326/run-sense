@@ -61,7 +61,8 @@ k1_basis = {r['place_id']: r['basis'] for r in rows('road_park.csv')}
 k1_held = {r['place_id']: [c.replace(ID, 'id:') for c in r['candidates'].split()] for r in rows('road_park_held.csv')}
 
 # ---------- 길정보
-R = load(LINK / 'inp/road/roadtour_all_v7.jsonld'); RI = index(R)
+R = load(LINK / 'inp/road/roadtour_all_v8.jsonld'); RI = index(R)
+ROAD_TRIPLES = len(R)
 tours = sorted(s for s in RI if ('iri', DT + 'Tour') in RI[s].get(RDF_TYPE, set()))
 rec_of = defaultdict(list)
 for s in RI:
@@ -134,11 +135,11 @@ man = json.loads((LINK / 'result/output_manifest_v1.json').read_text(encoding='u
 off = json.loads((LINK / 'result_checks/RUN_SENSE_공식검증결과.json').read_text(encoding='utf-8'))
 linfo = json.loads((LINK / 'result/links_info_v1.json').read_text(encoding='utf-8'))
 idx = {
-    'meta': {'built': '2026-12-06', 'source': 'RUN SENSE JSON-LD (길정보 v7, 공원·자전거 연결용 정규화본 v1, links v1)',
+    'meta': {'built': '2026-12-06', 'source': 'RUN SENSE JSON-LD (길정보 v8 공공 좌표, 공원·자전거 연결용 정규화본 v1, links v1)',
              'sha256': {k: man[k]['sha256'][:12] for k in ('links_v1.jsonld', 'park_link_v1.jsonld', 'bike_link_v1.jsonld')},
-             'triples': {'road': off['parse']['roadtour_all_v7']['turtle_triples'], 'park': off['parse']['park_link_v1']['turtle_triples'],
-                         'bike': off['parse']['bike_link_v1']['turtle_triples'], 'links': off['parse']['links_v1']['turtle_triples']},
-             'official_check': off['all_passed'], 'links': linfo,
+             'triples': {'road': ROAD_TRIPLES, 'park': off['parse']['park_link_v1']['turtle_triples'],
+                         'bike': off['parse']['bike_link_v1']['turtle_triples'], 'links': linfo['triples']},
+             'official_check': off['all_passed'], 'official_scope': 'v7 판(카카오 좌표 길정보)에서 통과, v8 판은 재실행 전', 'self_check': True, 'links': linfo,
              'park_cols': ['key', 'name', 'type', 'sido', 'lat', 'lon', 'area', 'grid', 'addr', 'mgr', 'facility_kinds'],
              'bike_cols': ['key', 'name', 'sido', 'sigungu', 'sLat', 'sLon', 'eLat', 'eLon', 'straight_m_calc', 'gridS', 'gridE', 'dept', 'sAddr', 'eAddr', 'nearS', 'nearE']},
     'roads': roads, 'parks': parks, 'bikes': bikes,

@@ -147,7 +147,7 @@ footer ul{margin:0;padding-left:18px}
   <button class="hamb" id="hamb" type="button" aria-label="메뉴 열기" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div>
   <h1>RUN SENSE · 네 데이터 시각화</h1>
-  <p class="sub">전국길정보·도시공원·자전거도로·기상청 단기예보 JSON-LD를 데이터별로 살펴봅니다. <span class="badge" id="buildInfo"></span></p>
+  <p class="sub">전국길정보·도시공원·자전거도로·기상청 단기예보 JSON-LD를 데이터별로 살펴봅니다. <span class="badge" id="buildInfo"></span> <a id="verLink" class="badge" style="text-decoration:none"></a></p>
   </div>
   <div class="tiles" id="tiles"></div>
 </header>
@@ -158,6 +158,7 @@ footer ul{margin:0;padding-left:18px}
   <button role="tab" data-tab="weather" aria-selected="false">기상</button>
   <button role="tab" data-tab="connect" aria-selected="false">연결</button>
   <button role="tab" data-tab="graph" aria-selected="false">관계 그래프</button>
+  <button role="tab" data-tab="score" aria-selected="false">러닝 점수</button>
 </nav>
 <main id="main"></main>
 <footer>
@@ -168,7 +169,7 @@ footer ul{margin:0;padding-left:18px}
     <li>git 배포판의 지도는 카카오맵 위에 위도·경도를 점으로 겹쳐 그립니다. 테스트판(인터넷 없이 여는 파일)이나 카카오맵을 불러오지 못한 경우에는 배경 없는 점 지도로 그립니다. 길은 좌표 확인 수준(확정·참고·근사)을 색으로 구분합니다.</li>
     <li>기상 예보는 테스트판에서는 팀 샘플(과거 예보)이고, git 배포판에서는 GitHub Actions가 config/grids.json의 격자만 3시간마다 받아 JSON-LD로 바꾼 것입니다. 받지 않은 격자는 예보가 없다고 표시하고 가장 가까운 예보 격자를 알려 줍니다.</li>
     <li>공원면적 단위는 원본 표준에 없어 확인하지 못했습니다(강원 파일데이터는 ㎡). 공원 유형은 원본 값 그대로입니다.</li>
-    <li>길정보 좌표는 카카오 응답 기반이라 과제용 내부 자료입니다. 그래서 공개 저장소·웹(git 배포판)에는 교수님 확인 전까지 길정보와 K-1·K-2 연결을 싣지 않습니다.</li>
+    <li>길정보 지점 좌표는 국토교통부 브이월드 지오코더(공공 출처)로 도로명·지번 주소를 조회한 값입니다(2,706지점 중 2,652지점). 찾지 못한 54지점은 좌표 없음으로 두고 지도에 찍지 않습니다.</li>
   </ul>
   <h2>출처</h2>
   <p id="srcInfo"></p>
@@ -328,7 +329,7 @@ const KAKAO={state:'idle', p:null};
 const basemapPref=()=>{ try{ return localStorage.getItem('runsense-basemap')||'kakao'; }catch(e){ return 'kakao'; } };
 function loadScript(src){ return new Promise(res=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.appendChild(s); }); }
 function loadKakao(){ if(KAKAO.p) return KAKAO.p;
-  KAKAO.p=(async()=>{ if(!/^https?:$/.test(location.protocol)){ KAKAO.state='offline'; return false; }
+  KAKAO.p=(async()=>{ if(window.RS_NO_API){ KAKAO.state='noapi'; return false; } if(!/^https?:$/.test(location.protocol)){ KAKAO.state='offline'; return false; }
     if(!(await loadScript('./kakao_key.js')) || !window.RS_KAKAO_KEY){ KAKAO.state='nokey'; return false; }
     const sdk=window.RS_KAKAO_SDK||`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.RS_KAKAO_KEY)}&autoload=false`;
     const ok=await Promise.race([loadScript(sdk), new Promise(r=>setTimeout(()=>r(false),8000))]);
@@ -364,8 +365,8 @@ function KakaoLayer(canvas, {onHover, onClick}){
 function MapView(canvas, opts){
   let impl=DotMap(canvas, opts), last=null, sel=null, kind='dot';
   const note=canvas.parentElement.querySelector('.mapnote'), tools=canvas.parentElement.querySelector('.maptools');
-  const say=()=>{ if(note) note.textContent = kind==='kakao' ? '배경 지도: 카카오맵' : ({offline:'인터넷 없이 여는 테스트판이라 배경 없는 점 지도입니다', nokey:'카카오 지도 키가 없어 배경 없는 점 지도입니다', fail:'카카오 지도를 불러오지 못해 배경 없는 점 지도입니다', off:'배경 지도를 끈 상태입니다'})[basemapPref()==='none'?'off':KAKAO.state]||''; };
-  if(tools && /^https?:$/.test(location.protocol)){ const b=document.createElement('button'); b.type='button'; b.textContent=basemapPref()==='none'?'카카오 지도 켜기':'배경 지도 끄기';
+  const say=()=>{ if(note) note.textContent = kind==='kakao' ? '배경 지도: 카카오맵' : ({noapi:'API를 쓰지 않는 판이라 배경 없는 점 지도입니다', offline:'인터넷 없이 여는 테스트판이라 배경 없는 점 지도입니다', nokey:'카카오 지도 키가 없어 배경 없는 점 지도입니다', fail:'카카오 지도를 불러오지 못해 배경 없는 점 지도입니다', off:'배경 지도를 끈 상태입니다'})[basemapPref()==='none'?'off':KAKAO.state]||''; };
+  if(tools && /^https?:$/.test(location.protocol) && !window.RS_NO_API){ const b=document.createElement('button'); b.type='button'; b.textContent=basemapPref()==='none'?'카카오 지도 켜기':'배경 지도 끄기';
     b.onclick=()=>{ try{ localStorage.setItem('runsense-basemap', basemapPref()==='none'?'kakao':'none'); }catch(e){} document.querySelector('nav [aria-selected=true]').click(); }; tools.prepend(b); }
   say();
   if(basemapPref()!=='none') loadKakao().then(ok=>{ if(!ok || !canvas.isConnected){ say(); return; }
@@ -813,22 +814,96 @@ function graphTab(D){
   center(S.c,false);
 }
 
+/* ================= 러닝 점수 (방향 문서 7장) ================= */
+const SC_W0={TMP:.25,POP:.2,WSD:.1,REH:.3,SKY:.15};
+const SC_NAME={TMP:'기온',POP:'강수확률',WSD:'풍속',REH:'습도',SKY:'하늘상태'};
+const sgm=(x,k,x0)=>1/(1+Math.exp(-k*(x-x0)));
+function runScore(v, W, target){   // v: {TMP,POP,WSD,REH,SKY(코드),PTY(코드),hour,km}
+  const s={TMP:v.TMP==null?null:sgm(v.TMP,0.8,3)*(1-sgm(v.TMP,0.8,26)), POP:v.POP==null?null:1-sgm(v.POP,0.1,50), WSD:v.WSD==null?null:1-sgm(v.WSD,1.2,7),
+           REH:v.REH==null?null:1-sgm(v.REH,0.25,82), SKY:v.SKY==null?null:({1:1,3:0.8,4:0.7})[v.SKY]??null};
+  const ks=Object.keys(W).filter(k=>s[k]!=null && W[k]>0), sw=ks.reduce((a,k)=>a+W[k],0);
+  const base=sw?ks.reduce((a,k)=>a+W[k]*s[k],0)/sw:0;
+  const rain=v.PTY&&v.PTY!==0?0.25:1, cold=s.TMP!=null&&s.TMP<0.2?0.6:1, wind=s.WSD!=null&&s.WSD<0.2?0.6:1;
+  const hf=v.hour==null?1:(v.hour>=6&&v.hour<=19?1:[5,20,21].includes(v.hour)?0.7:0.3);
+  const df=v.km==null?0.75:0.5+0.5*Math.exp(-(((v.km-target)/(0.5*target))**2));
+  const g=rain*cold*wind*hf*df;
+  return {score:g*base*100, s, ks, sw, base, f:{rain,cold,wind,hf,df}, contrib:Object.fromEntries(ks.map(k=>[k,g*W[k]*s[k]/sw*100]))};
+}
+function wxVals(f){ const n=k=>wxNum(f.items[k]), c=k=>{const r=f.items[k]?.raw; return r&&r['@id']?+r['@id'].split('/').pop():null;};
+  return {TMP:n('TMP'),POP:n('POP'),WSD:n('WSD'),REH:n('REH'),SKY:c('SKY'),PTY:c('PTY'),hour:+f.valid.slice(11,13)}; }
+const SCEN=[['맑음 15℃ 바람 2m/s 낮',{TMP:15,POP:0,WSD:2,REH:50,SKY:1,PTY:0,hour:12},[85,100]],['비 15℃',{TMP:15,POP:80,WSD:3,REH:90,SKY:4,PTY:1,hour:12},[0,30]],
+  ['맑음 −5℃ 강풍(12m/s)',{TMP:-5,POP:0,WSD:12,REH:40,SKY:1,PTY:0,hour:12},[0,40]],['흐림 22℃ 습도 90%',{TMP:22,POP:30,WSD:2,REH:90,SKY:4,PTY:0,hour:12},[50,70]]];
+function scoreTab(D){
+  const G=wxGroups(D), W={...SC_W0}; let target=5;
+  if(!D.idx.roads.length){ $('#main').innerHTML=`<section class="card"><h3>러닝 점수</h3><p class="cap">점수는 (길 코스, 예보 시각)마다 계산합니다. 이 판에는 길정보가 없어 계산할 코스가 없습니다.</p></section>`; return; }
+  const runOf=g=>{ const wg=G.get(g); return wg?wg.get(latestRun(wg)):null; };
+  const C=D.idx.roads.filter(r=>r.start&&runOf(r.start.grid)).map(r=>({r,F:runOf(r.start.grid)}));
+  const times=[...new Set(C.flatMap(c=>c.F.map(f=>f.valid)))].sort();
+  const S={t:times.find(t=>C.some(c=>c.F.some(f=>f.valid===t)))||times[0], sel:null};
+  $('#main').innerHTML=`
+  <div class="filters"><label>예보 대상 시각 <select id="st">${times.map(t=>`<option value="${t}">${esc(t.replace('T',' ').slice(0,16))}</option>`).join('')}</select></label>
+    <label>목표 거리 <input id="tg" type="range" min="1" max="20" step="1" value="5" style="min-width:140px"> <b id="tgv">5km</b></label>
+    <button class="gobtn" type="button" id="wreset" style="margin:0">가중치 처음값</button><span class="count" id="count"></span></div>
+  <div class="layout">
+    <section class="card"><h3>점수 순위</h3><p class="cap">출발 지점 격자에 예보가 있는 코스 ${fmt(C.length)}개 / 전체 ${fmt(D.idx.roads.length)}개</p><div class="list" id="list" role="listbox" aria-label="점수 순위"></div></section>
+    <section><div class="charts">
+      <div class="card wide"><h3>가중치</h3><p class="cap">기상 다섯 변수의 비중(합이 1이 되도록 자동으로 나눔). 바꾸면 순위와 점수가 바로 다시 계산됩니다</p><div id="wts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px"></div></div>
+      <div class="card wide"><h3>요인별 기여도</h3><p class="cap" id="ccap">고른 코스의 점수를 변수별로 나눈 값(점)</p><div id="contrib"></div></div>
+      <div class="card wide"><h3>시각별 점수</h3><p class="cap">고른 코스의 같은 발표본 안 예보 시각별 점수</p><div id="series"></div></div>
+      <div class="card wide"><h3>기준 시나리오 확인</h3><p class="cap">가중치를 바꿀 때마다 방향 문서 7.4의 네 가지 가상 입력이 기대 범위에 드는지 확인합니다</p><div id="scen"></div></div>
+    </div></section>
+    <section class="card detail" id="detail"></section></div>
+  <section class="card" style="margin-top:12px"><h3>점수 산정 규칙</h3><p class="cap">로지스틱 함수 기반 변수별 점수 + 가중합 러닝 지수. 정답 라벨로 가중치를 학습한 로지스틱 회귀가 아니며, 가중치는 시나리오 테스트로 정했습니다.</p>
+    <table class="ktab"><thead><tr><th>변수</th><th>점수 함수 (0~1)</th><th>기준</th></tr></thead><tbody>
+    <tr><td>기온 TMP</td><td>시그모이드 두 개를 곱한 종 모양</td><td>3℃·26℃에서 0.5, 그 사이 높음</td></tr>
+    <tr><td>강수확률 POP</td><td>감소 시그모이드</td><td>50%에서 0.5</td></tr><tr><td>풍속 WSD</td><td>감소 시그모이드</td><td>7m/s에서 0.5</td></tr>
+    <tr><td>습도 REH</td><td>감소 시그모이드</td><td>82%에서 0.5</td></tr><tr><td>하늘상태 SKY</td><td>코드별 점수표</td><td>맑음 1 · 구름많음 0.8 · 흐림 0.7</td></tr>
+    <tr><td>관문</td><td>곱하는 계수</td><td>비·눈·소나기 ×0.25 · 기온 점수 0.2 미만 ×0.6 · 풍속 점수 0.2 미만 ×0.6</td></tr>
+    <tr><td>시간·거리</td><td>곱하는 계수</td><td>예보 시각 06~19시 ×1, 05·20·21시 ×0.7, 그 밖 ×0.3 · 거리 0.5+0.5×종 모양(목표 거리 중심)</td></tr>
+    </tbody></table><p class="cap" style="margin-top:6px">최종 점수 = 관문 × 시간계수 × 거리계수 × (Σ wᵢ·sᵢ / Σ wᵢ) × 100. 시간·거리를 가중합에 넣으면 '흐림 22℃ 습도 90%'가 80점대로 기대 범위(50~70)를 넘어, 둘을 곱하는 계수로 바꾸고 습도 비중을 높였습니다. 날씨 값은 예보이며 실제 관측이 아닙니다.</p></section>`;
+  const wbox=$('#wts'); wbox.innerHTML=Object.keys(SC_W0).map(k=>`<label style="display:flex;flex-direction:column;gap:2px"><span>${SC_NAME[k]} <b id="wv-${k}"></b></span><input type="range" min="0" max="100" step="5" value="${SC_W0[k]*100}" data-k="${k}"></label>`).join('');
+  const wsum=()=>Object.values(W).reduce((a,b)=>a+b,0)||1;
+  const showW=()=>Object.keys(W).forEach(k=>{ $('#wv-'+k).textContent=Math.round(W[k]/wsum()*100)+'%'; });
+  function rank(){ return C.map(c=>{ const f=c.F.find(x=>x.valid===S.t); if(!f) return null; const v={...wxVals(f),km:c.r.km}; return {...c,f,v,res:runScore(v,W,target)}; }).filter(Boolean).sort((a,b)=>b.res.score-a.res.score); }
+  function update(){ showW(); const R=rank(); $('#count').textContent=`${fmt(R.length)}개 코스 · ${S.t.replace('T',' ').slice(0,16)}`;
+    if(!S.sel||!R.some(x=>x.r.id===S.sel)) S.sel=R[0]?.r.id;
+    renderList(R, x=>`${Math.round(x.res.score)}점 · ${x.r.name}`, x=>`${short(x.r.sido||'')} · ${x.r.km??'–'}km · ${esc(x.f.items.TMP?.text||'–')} ${esc(x.f.items.SKY?.text||'')}${x.v.PTY?' · '+esc(x.f.items.PTY?.text||''):''}`, k=>{S.sel=k; detail(R);}, S.sel, x=>x.r.id);
+    $('#scen').innerHTML=`<table class="ktab"><thead><tr><th>가상 입력</th><th style="text-align:right">점수</th><th>기대</th><th>결과</th></tr></thead><tbody>${SCEN.map(([n,v,[lo,hi]])=>{const sc=runScore({...v,km:target},W,target).score; const ok=sc>=lo&&sc<=hi; return `<tr><td>${n}</td><td class="n">${sc.toFixed(1)}</td><td>${lo===0?hi+'점 이하':hi===100?lo+'점 이상':lo+'~'+hi+'점'}</td><td><span class="badge ${ok?'ok':'cand'}">${ok?'통과':'벗어남'}</span></td></tr>`;}).join('')}</tbody></table>`;
+    detail(R); }
+  function detail(R){ const x=R.find(y=>y.r.id===S.sel); if(!x){ $('#detail').innerHTML='<p class="empty">이 시각에 점수를 낼 코스가 없습니다.</p>'; $('#contrib').innerHTML=''; $('#series').innerHTML=''; return; }
+    const res=x.res, rows=res.ks.map(k=>({key:k,label:SC_NAME[k],n:Math.round(res.contrib[k]*10)/10}));
+    hbars($('#contrib'), rows, {title:'요인별 기여도'});
+    $('#ccap').textContent=`${x.r.name}: 기상 가중합 ${Math.round(res.base*100)}점 × 관문 ${(res.f.rain*res.f.cold*res.f.wind).toFixed(2)} × 시간 ${res.f.hf} × 거리 ${res.f.df.toFixed(2)} = ${res.score.toFixed(1)}점`;
+    timeChart($('#series'), x.F.map(f=>{ const r=runScore({...wxVals(f),km:x.r.km},W,target); return {label:wxT(f.valid), full:f.valid.replace('T',' ').slice(0,16), v:Math.round(r.score*10)/10, text:r.score.toFixed(1)+'점'}; }), {unit:'점', lo:0, hi:100, title:'시각별 점수'});
+    $('#detail').innerHTML=`<h3>${esc(x.r.name)}</h3><p class="cap">${esc(x.r.sido)} · ${x.r.km??'–'}km</p><dl>${dd('점수','<b>'+res.score.toFixed(1)+'점</b>')}${dd('예보 시각',esc(x.f.valid.replace('T',' ').slice(0,16))+' (발표 '+esc(x.f.issued.replace('T',' ').slice(5,16))+')')}${dd('격자',esc(x.r.start.grid)+' (출발 지점 기준)')}
+      ${Object.keys(SC_NAME).map(k=>dd(SC_NAME[k], esc(x.f.items[k]?.text||'값 없음')+(res.s[k]!=null?` <span class="cap">→ ${res.s[k].toFixed(2)}</span>`:''))).join('')}${dd('강수형태',esc(x.f.items.PTY?.text||'–'))}</dl>
+      <button class="gobtn" type="button" id="goConn">연결 따라가기</button>`;
+    $('#goConn').onclick=()=>openConnect(D,'road',x.r.id);
+    document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===S.sel)); }
+  wbox.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{ W[i.dataset.k]=+i.value/100; update(); }));
+  $('#wreset').onclick=()=>{ Object.assign(W,SC_W0); wbox.querySelectorAll('input').forEach(i=>i.value=SC_W0[i.dataset.k]*100); update(); };
+  $('#st').value=S.t; $('#st').onchange=e=>{S.t=e.target.value; update();};
+  $('#tg').oninput=e=>{target=+e.target.value; $('#tgv').textContent=target+'km'; update();};
+  update();
+}
+
 /* ---------- 시작 ---------- */
 (async function(){
   const D=await loadData(); const m=D.idx.meta; D.noRoad=(m.excluded||[]).includes('road');
   D.F=parseWeather(D.wx); D.WX=new Map(); D.F.forEach(f=>{ if(!D.WX.has(f.grid)) D.WX.set(f.grid,[]); D.WX.get(f.grid).push(f); });
   $('#buildInfo').textContent=`화면 인덱스 ${m.built}`;
+  const vl=$('#verLink'); if(window.RS_NO_API){ vl.textContent='API 없는 판 · 데이터 내장 · 기상은 샘플'; vl.removeAttribute('href'); } else { vl.textContent='API 없이 보기(파일 하나)'; vl.href='./offline.html'; }
   const L=m.links;
   $('#tiles').innerHTML=[
-    D.noRoad?['길 코스','공개 보류','교수님 확인 후 공개']:['길 코스',fmt(D.idx.roads.length),`길정보 v7 · ${fmt(m.triples.road)} 트리플`],
+    D.noRoad?['길 코스','공개 보류','교수님 확인 후 공개']:['길 코스',fmt(D.idx.roads.length),`길정보 v8 · ${fmt(m.triples.road)} 트리플`],
     ['도시공원',fmt(D.idx.parks.length),`${fmt(m.triples.park)} 트리플`],
     ['자전거도로',fmt(D.idx.bikes.length),`기점·종점 ${fmt(D.idx.bikes.length*2)} · ${fmt(m.triples.bike)} 트리플`],
     [D.wxStatus.mode==='live'?'기상 예보':'기상 예보 샘플',`${fmt(D.F.length)}시각`,`격자 ${D.WX.size} · ${D.wxStatus.mode==='live'?'3시간마다 갱신':'과거 예보'}`],
     ['연결',fmt(L.K1_road_park['연결']+L.K2_road_grid+L.K3_park_grid.linked+L.K4_bicycle_grid.linked+L.K5_bicycle_park.links),`links ${fmt(m.triples.links)} 트리플`],
-    ['검증',m.official_check?'통과':'확인 필요',`<span class="badge ${m.official_check?'ok':''}">rdflib·pyshacl·SPARQL</span>`],
+    m.official_scope?['검증','자체 검사 통과',`<span class="badge">공식 검사: ${esc(m.official_scope)}</span>`]:['검증',m.official_check?'통과':'확인 필요',`<span class="badge ${m.official_check?'ok':''}">rdflib·pyshacl·SPARQL</span>`],
   ].map(([k,v,n])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
   $('#srcInfo').innerHTML=`${esc(m.source)} · SHA-256 links ${esc(m.sha256['links_v1.jsonld'])}…, 공원 ${esc(m.sha256['park_link_v1.jsonld'])}…, 자전거 ${esc(m.sha256['bike_link_v1.jsonld'])}… · 원천: 공공데이터포털 전국길정보·전국도시공원정보표준데이터·전국자전거도로표준데이터, 기상청 단기예보`;
-  const tabs={road:roadTab,park:parkTab,bike:bikeTab,weather:weatherTab,connect:connectTab,graph:graphTab};
+  const tabs={road:roadTab,park:parkTab,bike:bikeTab,weather:weatherTab,connect:connectTab,graph:graphTab,score:scoreTab};
   document.querySelectorAll('nav [role=tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b)); hideTip(); tabs[b.dataset.tab](D); document.querySelectorAll('#sideData .item').forEach(x=>x.setAttribute('aria-current',x.dataset.tab===b.dataset.tab));}));
   /* 왼쪽 메뉴 */
   const side=$('#side'), scrim=$('#scrim'), hamb=$('#hamb');
@@ -836,7 +911,7 @@ function graphTab(D){
   hamb.onclick=()=>setSide(!side.classList.contains('open')); $('#sideClose').onclick=()=>setSide(false); scrim.onclick=()=>setSide(false);
   addEventListener('keydown',e=>{if(e.key==='Escape') setSide(false);});
   const nF=(D.wx['@graph']||[]).filter(n=>String(n['@id']).startsWith('id:forecast/')).length;
-  const DATA=[['road','길',D.noRoad?'':D.idx.roads.length,D.noRoad?'공개 보류':'코스','전국길정보 v7'],['park','공원',D.idx.parks.length,'곳','전국도시공원정보'],['bike','자전거도로',D.idx.bikes.length,'개','전국자전거도로'],['weather','기상',D.F.length,'시각',`단기예보 · 격자 ${D.WX.size}`],['connect','연결',m.links.K1_road_park['연결']+m.links.K2_road_grid+m.links.K3_park_grid.linked+m.links.K4_bicycle_grid.linked+m.links.K5_bicycle_park.links,'건','네 데이터를 잇는 links'],['graph','관계 그래프','','','노드를 눌러 연결 따라가기']];
+  const DATA=[['road','길',D.noRoad?'':D.idx.roads.length,D.noRoad?'공개 보류':'코스','전국길정보 v8'],['park','공원',D.idx.parks.length,'곳','전국도시공원정보'],['bike','자전거도로',D.idx.bikes.length,'개','전국자전거도로'],['weather','기상',D.F.length,'시각',`단기예보 · 격자 ${D.WX.size}`],['connect','연결',m.links.K1_road_park['연결']+m.links.K2_road_grid+m.links.K3_park_grid.linked+m.links.K4_bicycle_grid.linked+m.links.K5_bicycle_park.links,'건','네 데이터를 잇는 links'],['graph','관계 그래프','','','노드를 눌러 연결 따라가기'],['score','러닝 점수','','','예보 × 코스 가중합 지수']];
   $('#sideData').innerHTML=DATA.map(([k,name,n,u,d])=>`<button class="item" type="button" data-tab="${k}"><span>${name}<span class="d">${d}</span></span><span class="c">${n===''?'':fmt(n)}${u}</span></button>`).join('');
   $('#sideData').querySelectorAll('.item').forEach(b=>b.onclick=()=>{document.querySelector(`nav [data-tab=${b.dataset.tab}]`).click(); setSide(false); scrollTo({top:0});});
   /* 화면 색깔 */

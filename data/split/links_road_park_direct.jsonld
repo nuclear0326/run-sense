@@ -1,0 +1,103 @@
+{
+ "@context": {
+  "id": "https://example.org/knowledgemap/id/",
+  "ko": "https://example.org/knowledgemap/vocab/",
+  "addrtype": "https://example.org/knowledgemap/concept/address/",
+  "geocode": "https://example.org/knowledgemap/concept/geocode/",
+  "schema": "http://schema.org/",
+  "dt": "https://www.datatourisme.fr/ontology/core#",
+  "locn": "http://www.w3.org/ns/locn#",
+  "dcterms": "http://purl.org/dc/terms/",
+  "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "xsd": "http://www.w3.org/2001/XMLSchema#",
+  "geo": "http://www.opengis.net/ont/geosparql#",
+  "wgs84": "http://www.w3.org/2003/01/geo/wgs84_pos#"
+ },
+ "@graph": [
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000052-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-04944"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000052-start",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-04944"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000082-start",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-15899"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000297-start",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-01351"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000335-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-05349"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000335-start",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-05349"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000337-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-05349"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000371-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-14478"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000490-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-00129"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000636-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-15666"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000637-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-15602"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000658-start",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-15694"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000783-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-15508"
+   }
+  },
+  {
+   "@id": "id:place/RT-aaa88a8fae4de906-000952-end",
+   "schema:containedInPlace": {
+    "@id": "id:park/PK-39c0b533c1306b70-17699"
+   }
+  }
+ ]
+}

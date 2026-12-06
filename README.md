@@ -11,7 +11,8 @@
 |---|---|
 | `src/template.html` | 화면 코드 하나. git 배포판과 테스트판이 같이 쓴다 |
 | `site/` | GitHub Pages로 배포되는 폴더 (`index.html`, `data/`) |
-| `site/data/index.json` | JSON-LD에서 화면에 필요한 값만 뽑은 인덱스(공개판: 길정보 제외) |
+| `site/data/index.json` | JSON-LD에서 화면에 필요한 값만 뽑은 인덱스 |
+| `site/offline.html` | API 없는 판: 데이터를 내장한 HTML 한 파일(카카오맵·실시간 예보를 부르지 않음, 기상은 팀 샘플). 내려받아 인터넷 없이도 열림 |
 | `site/data/weather.jsonld` | 기상 예보 JSON-LD. 저장소에는 팀 샘플이 들어 있고, 배포할 때 Actions가 최신 예보로 바꾼다 |
 | `site/data/weather_status.json` | 예보 갱신 결과(화면의 '자동 갱신 / 갱신 실패 / 샘플' 표시) |
 | `config/grids.json` | 예보를 미리 받을 격자 목록. 근거는 `config/grids_reason.csv` |
@@ -24,9 +25,11 @@
 | `data/` | 공개하는 JSON-LD 결과물과 어휘·검사 파일 ([data/README.md](data/README.md)) |
 | `.github/workflows/pages.yml` | 예보 갱신과 Pages 배포 |
 
-## 공개 범위
+## 공개 범위와 좌표 출처
 
-- 길정보(전국길정보) 좌표는 카카오 응답 기반이라 과제용 내부 자료로 정했습니다. 그래서 이 공개 저장소와 웹에는 교수님 확인 전까지 길정보와 길이 들어간 연결(K-1 길 지점→공원, K-2 길 지점→격자)을 싣지 않습니다. 길정보까지 넣은 화면은 테스트판으로 따로 확인합니다.
+- 길정보(전국길정보) 지점 좌표는 국토교통부 브이월드 지오코더(공공 출처)로 도로명 → 지번 주소 순서로 조회한 값입니다(길정보 JSON-LD v8). 2,706지점 중 2,652지점을 찾았고, 찾지 못한 54지점은 좌표 없음으로 둡니다(`schema:geo` 없음, K-2 연결 없음).
+- 이전 판(v7)의 좌표는 카카오 로컬 API 응답이라 저장·재배포가 허용되지 않아 이 저장소에 싣지 않습니다.
+- `build_index.py`에 `--public`을 붙이면 길정보를 뺀 인덱스를 만들 수 있습니다.
 - API 키는 저장소에 넣지 않습니다. 기상청 서비스키는 Actions Secret `KMA_SERVICE_KEY`로만 씁니다.
 
 ## 기상 예보 자동 갱신
@@ -52,10 +55,9 @@ git 배포판의 지도는 카카오맵 위에 점·연결선·격자 칸을 겹
 JSON-LD를 다시 만들었을 때만 필요합니다. `<연결_v1>`은 연결 작업 폴더(`RUN_SENSE_연결_v1`, `code/rdfio.py`를 씀)입니다.
 
 ```
-python scripts/build_index.py <연결_v1> site/data/index.json --public   # 공개판 인덱스(길정보 제외)
+python scripts/build_index.py <연결_v1> site/data/index.json            # 웹 인덱스
 python scripts/build_site.py                                             # site/index.html
-python scripts/build_index.py <연결_v1> test/index_full.json             # 테스트판용 전체 인덱스
-python scripts/build_test.py test/index_full.json data/기상예보_샘플.jsonld
+python scripts/build_test.py site/data/index.json data/기상예보_샘플.jsonld   # 테스트판(인터넷 없이 여는 파일)
 ```
 
 ## 출처
