@@ -102,6 +102,10 @@ svg text{fill:var(--ink2);font-size:11px}
 svg .val{fill:var(--ink);font-size:11px}
 .mapwrap{position:relative}
 canvas.map{width:100%;height:440px;display:block;border-radius:8px;background:var(--page);cursor:grab}
+.mapwrap .kmap{position:absolute;left:0;right:0;top:0;border-radius:8px;overflow:hidden;z-index:0}
+.mapwrap.on-kakao canvas.map{position:relative;z-index:1;pointer-events:none;background:transparent}
+.mapwrap .maptools{z-index:3}
+.mapwrap .mapnote{margin:4px 0 0}
 .maptools{position:absolute;right:8px;top:8px;display:flex;gap:4px}
 .maptools button{font:inherit;font-size:12px;background:var(--surface);border:1px solid var(--ring);border-radius:6px;padding:2px 8px;color:var(--ink);cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:6px}
@@ -161,7 +165,7 @@ footer ul{margin:0;padding-left:18px}
   <ul>
     <li>화면 데이터는 JSON-LD에서 화면에 필요한 값만 뽑은 인덱스입니다. 값 글자는 JSON-LD 그대로이고, 자전거도로 기점–종점 직선거리처럼 새로 계산한 값은 '계산'이라고 표시했습니다.</li>
     <li>시도 필터는 옛 시도명(전라남도·광주광역시·강원도·전라북도)을 현재 행정명으로 맞춰 묶었습니다. 상세 화면에는 원래 주소를 그대로 보여 줍니다.</li>
-    <li>지도는 위도·경도를 그대로 찍은 점 지도입니다(배경 지도 없음, 파일 하나로 인터넷 없이 열리도록). 길은 좌표 확인 수준(확정·참고·근사)을 색으로 구분합니다.</li>
+    <li>git 배포판의 지도는 카카오맵 위에 위도·경도를 점으로 겹쳐 그립니다. 테스트판(인터넷 없이 여는 파일)이나 카카오맵을 불러오지 못한 경우에는 배경 없는 점 지도로 그립니다. 길은 좌표 확인 수준(확정·참고·근사)을 색으로 구분합니다.</li>
     <li>기상 예보는 테스트판에서는 팀 샘플(과거 예보)이고, git 배포판에서는 GitHub Actions가 config/grids.json의 격자만 3시간마다 받아 JSON-LD로 바꾼 것입니다. 받지 않은 격자는 예보가 없다고 표시하고 가장 가까운 예보 격자를 알려 줍니다.</li>
     <li>공원면적 단위는 원본 표준에 없어 확인하지 못했습니다(강원 파일데이터는 ㎡). 공원 유형은 원본 값 그대로입니다.</li>
     <li>길정보 좌표는 카카오 응답 기반이라 과제용 내부 자료입니다. 그래서 공개 저장소·웹(git 배포판)에는 교수님 확인 전까지 길정보와 K-1·K-2 연결을 싣지 않습니다.</li>
@@ -267,16 +271,9 @@ function sidoRows(items, getSido){ const c=new Map(); items.forEach(it=>{const s
   return [...c.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>({key:k,label:short(k),n})); }
 
 /* ---------- 점 지도(캔버스, 배경 지도 없음) ---------- */
-function DotMap(canvas, {onHover, onClick}){
-  const st={pts:[],lines:[],polys:[],view:null,drag:null,hit:new Map(),sel:null};
-  const ctx=canvas.getContext('2d'); const K=Math.cos(36*Math.PI/180);
-  const base={x0:124.4*K,x1:131.0*K,y0:33.0,y1:38.75};
-  function fit(){ st.view={...base}; }
-  function resize(){ const r=canvas.getBoundingClientRect(), d=devicePixelRatio||1; canvas.width=r.width*d; canvas.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); draw(); }
-  function proj(lon,lat){ const r=canvas.getBoundingClientRect(), v=st.view, sx=r.width/(v.x1-v.x0), sy=r.height/(v.y1-v.y0), s=Math.min(sx,sy);
-    const ox=(r.width-(v.x1-v.x0)*s)/2, oy=(r.height-(v.y1-v.y0)*s)/2; return [ox+(lon*K-v.x0)*s, r.height-oy-(lat-v.y0)*s, s]; }
-  function draw(){ const r=canvas.getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height); st.hit=new Map();
-    const z=proj(127,36)[2]/60, rad=Math.max(1.6,Math.min(4,1.2*z)), ink2=css('--ink2'), surf=css('--surface');
+/* 점·선·격자 칸 그리기(배경 없는 점 지도와 카카오맵 위 겹침층이 같이 씀). proj(경도,위도)→[x,y] */
+function paint(ctx, st, proj, rad, r){ ctx.clearRect(0,0,r.width,r.height); st.hit=new Map();
+    const ink2=css('--ink2'), surf=css('--surface');
     for(const poly of st.polys){ ctx.beginPath(); poly.forEach(([la,lo],i)=>{const [x,y]=proj(lo,la); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.closePath();
       ctx.globalAlpha=.35; ctx.fillStyle=css('--seqLight'); ctx.fill(); ctx.globalAlpha=1; ctx.setLineDash([]); ctx.lineWidth=1; ctx.strokeStyle=ink2; ctx.stroke(); }
     ctx.lineWidth=1.5; ctx.strokeStyle=ink2;
@@ -294,6 +291,17 @@ function DotMap(canvas, {onHover, onClick}){
         ctx.lineWidth=3; ctx.strokeStyle=surf; ctx.strokeText(l.label,x,y); ctx.fillStyle=css('--ink'); ctx.fillText(l.label,x,y); } }
     if(st.sel){ for(const q of st.sel){ if(q.lat==null) continue; const [x,y]=proj(q.lon,q.lat); ctx.strokeStyle=css('--ink'); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,7,0,7); ctx.stroke(); } }
   }
+
+function DotMap(canvas, {onHover, onClick}){
+  const st={pts:[],lines:[],polys:[],view:null,drag:null,hit:new Map(),sel:null};
+  const ctx=canvas.getContext('2d'); const K=Math.cos(36*Math.PI/180);
+  const base={x0:124.4*K,x1:131.0*K,y0:33.0,y1:38.75};
+  function fit(){ st.view={...base}; }
+  function resize(){ const r=canvas.getBoundingClientRect(), d=devicePixelRatio||1; canvas.width=r.width*d; canvas.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); draw(); }
+  function proj(lon,lat){ const r=canvas.getBoundingClientRect(), v=st.view, sx=r.width/(v.x1-v.x0), sy=r.height/(v.y1-v.y0), s=Math.min(sx,sy);
+    const ox=(r.width-(v.x1-v.x0)*s)/2, oy=(r.height-(v.y1-v.y0)*s)/2; return [ox+(lon*K-v.x0)*s, r.height-oy-(lat-v.y0)*s, s]; }
+  let dead=false;
+  function draw(){ if(dead) return; const r=canvas.getBoundingClientRect(); paint(ctx, st, proj, Math.max(1.6,Math.min(4,1.2*proj(127,36)[2]/60)), r); }
   function nearest(mx,my){ let best=null,bd=64; const cx=mx/8|0, cy=my/8|0;
     for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ for(const [x,y,p] of st.hit.get((cx+i)+','+(cy+j))||[]){ const d=(x-mx)**2+(y-my)**2; if(d<bd){bd=d;best=p;} } } return best; }
   canvas.addEventListener('mousemove',e=>{ const r=canvas.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
@@ -307,10 +315,63 @@ function DotMap(canvas, {onHover, onClick}){
     const mx=e.clientX-r.left, my=e.clientY-r.top, f=e.deltaY<0?0.8:1.25;
     const ox=(r.width-(v.x1-v.x0)*s)/2, oy=(r.height-(v.y1-v.y0)*s)/2, gx=v.x0+(mx-ox)/s, gy=v.y0+(r.height-oy-my)/s;
     v.x0=gx-(gx-v.x0)*f; v.x1=gx+(v.x1-gx)*f; v.y0=gy-(gy-v.y0)*f; v.y1=gy+(v.y1-gy)*f; draw(); },{passive:false});
-  new ResizeObserver(resize).observe(canvas); fit();
+  const ro=new ResizeObserver(resize); ro.observe(canvas); fit();
   function fitTo(b){ if(!b){fit(); return;} let [la0,lo0,la1,lo1]=b; const span=Math.max(la1-la0,lo1-lo0,0.012), pad=span*0.3;
     const cy=(la0+la1)/2, cx=(lo0+lo1)/2; st.view={x0:(cx-span/2-pad)*K,x1:(cx+span/2+pad)*K,y0:cy-span/2-pad,y1:cy+span/2+pad}; }
-  return {set(pts,extra={}){st.pts=pts; st.lines=extra.lines||[]; st.polys=extra.polys||[]; if('fit' in extra) fitTo(extra.fit); draw();}, select(q){st.sel=q; draw();}, reset(){fit(); draw();}, redraw:draw};
+  return {set(pts,extra={}){st.pts=pts; st.lines=extra.lines||[]; st.polys=extra.polys||[]; if('fit' in extra) fitTo(extra.fit); draw();}, select(q){st.sel=q; draw();}, reset(){fit(); draw();}, redraw:draw,
+    destroy(){ dead=true; ro.disconnect(); }};
+}
+
+
+/* ---------- 배경 지도: 카카오맵 (git 배포판). 키는 배포할 때 Actions가 ./kakao_key.js로 넣는다 ---------- */
+const KAKAO={state:'idle', p:null};
+const basemapPref=()=>{ try{ return localStorage.getItem('runsense-basemap')||'kakao'; }catch(e){ return 'kakao'; } };
+function loadScript(src){ return new Promise(res=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.appendChild(s); }); }
+function loadKakao(){ if(KAKAO.p) return KAKAO.p;
+  KAKAO.p=(async()=>{ if(!/^https?:$/.test(location.protocol)){ KAKAO.state='offline'; return false; }
+    if(!(await loadScript('./kakao_key.js')) || !window.RS_KAKAO_KEY){ KAKAO.state='nokey'; return false; }
+    const sdk=window.RS_KAKAO_SDK||`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.RS_KAKAO_KEY)}&autoload=false`;
+    const ok=await Promise.race([loadScript(sdk), new Promise(r=>setTimeout(()=>r(false),8000))]);
+    if(!ok || !window.kakao || !kakao.maps){ KAKAO.state='fail'; return false; }
+    return await new Promise(r=>{ const t=setTimeout(()=>{KAKAO.state='fail'; r(false);},8000); kakao.maps.load(()=>{ clearTimeout(t); KAKAO.state='ok'; r(true); }); }); })();
+  return KAKAO.p; }
+/* 카카오맵을 밑에 깔고 같은 canvas를 위에 겹친다. 이동·확대는 카카오맵이 하고, canvas는 지도 좌표로 다시 그린다 */
+function KakaoLayer(canvas, {onHover, onClick}){
+  const wrap=canvas.parentElement, div=document.createElement('div'); div.className='kmap'; div.style.height=canvas.getBoundingClientRect().height+'px'; wrap.insertBefore(div, canvas); wrap.classList.add('on-kakao');
+  const map=new kakao.maps.Map(div,{center:new kakao.maps.LatLng(36.2,127.9), level:13});
+  map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+  const ctx=canvas.getContext('2d'), st={pts:[],lines:[],polys:[],hit:new Map(),sel:null};
+  const proj=(lon,lat)=>{ const p=map.getProjection().containerPointFromCoords(new kakao.maps.LatLng(lat,lon)); return [p.x,p.y]; };
+  const radOf=()=>{ const l=map.getLevel(); return l>=12?1.6:l>=10?2.2:l>=7?3:4; };
+  function draw(){ paint(ctx, st, proj, radOf(), canvas.getBoundingClientRect()); }
+  let raf=0; const req=()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; draw(); }); };
+  function resize(){ const r=canvas.getBoundingClientRect(), d=devicePixelRatio||1; canvas.width=r.width*d; canvas.height=r.height*d; ctx.setTransform(d,0,0,d,0,0); div.style.height=r.height+'px'; map.relayout(); draw(); }
+  function nearest(mx,my){ let best=null,bd=64; const cx=mx/8|0, cy=my/8|0;
+    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ for(const [x,y,p] of st.hit.get((cx+i)+','+(cy+j))||[]){ const d=(x-mx)**2+(y-my)**2; if(d<bd){bd=d;best=p;} } } return best; }
+  const at=e=>{ const p=map.getProjection().containerPointFromCoords(e.latLng); return [p.x,p.y]; };
+  kakao.maps.event.addListener(map,'bounds_changed',req); kakao.maps.event.addListener(map,'zoom_changed',req);
+  kakao.maps.event.addListener(map,'mousemove',e=>{ const [x,y]=at(e), p=nearest(x,y), r=div.getBoundingClientRect(); map.setCursor(p?'pointer':''); if(p) onHover(p,{clientX:r.left+x, clientY:r.top+y}); else hideTip(); });
+  kakao.maps.event.addListener(map,'click',e=>{ const [x,y]=at(e), p=nearest(x,y); if(p){ hideTip(); onClick(p); } });
+  div.addEventListener('mouseleave',hideTip);
+  const KR=[33.0,124.4,38.75,131.0];
+  function fitTo(b){ let [la0,lo0,la1,lo1]=b||KR; const span=Math.max(la1-la0,lo1-lo0,0.012), cy=(la0+la1)/2, cx=(lo0+lo1)/2, h=span/2*1.3;
+    map.setBounds(new kakao.maps.LatLngBounds(new kakao.maps.LatLng(cy-h,cx-h), new kakao.maps.LatLng(cy+h,cx+h))); }
+  const ro=new ResizeObserver(resize); ro.observe(canvas); fitTo(null);
+  return {set(pts,extra={}){ st.pts=pts; st.lines=extra.lines||[]; st.polys=extra.polys||[]; if('fit' in extra) fitTo(extra.fit); draw(); }, select(q){ st.sel=q; draw(); }, reset(){ fitTo(null); }, redraw:draw,
+    destroy(){ ro.disconnect(); }, map};
+}
+/* 탭들이 쓰는 지도: 먼저 점 지도로 그리고, 카카오맵이 준비되면 같은 내용으로 바꾼다 */
+function MapView(canvas, opts){
+  let impl=DotMap(canvas, opts), last=null, sel=null, kind='dot';
+  const note=canvas.parentElement.querySelector('.mapnote'), tools=canvas.parentElement.querySelector('.maptools');
+  const say=()=>{ if(note) note.textContent = kind==='kakao' ? '배경 지도: 카카오맵' : ({offline:'인터넷 없이 여는 테스트판이라 배경 없는 점 지도입니다', nokey:'카카오 지도 키가 없어 배경 없는 점 지도입니다', fail:'카카오 지도를 불러오지 못해 배경 없는 점 지도입니다', off:'배경 지도를 끈 상태입니다'})[basemapPref()==='none'?'off':KAKAO.state]||''; };
+  if(tools && /^https?:$/.test(location.protocol)){ const b=document.createElement('button'); b.type='button'; b.textContent=basemapPref()==='none'?'카카오 지도 켜기':'배경 지도 끄기';
+    b.onclick=()=>{ try{ localStorage.setItem('runsense-basemap', basemapPref()==='none'?'kakao':'none'); }catch(e){} document.querySelector('nav [aria-selected=true]').click(); }; tools.prepend(b); }
+  say();
+  if(basemapPref()!=='none') loadKakao().then(ok=>{ if(!ok || !canvas.isConnected){ say(); return; }
+    impl.destroy(); impl=KakaoLayer(canvas, opts); kind='kakao'; say();
+    if(last) impl.set(last[0], last[1]); if(sel) impl.select(sel); });
+  return {set(pts,extra={}){ last=[pts,extra]; impl.set(pts,extra); }, select(q){ sel=q; impl.select(q); }, reset(){ impl.reset(); }, redraw(){ impl.redraw(); }};
 }
 
 /* ---------- 공통 화면 틀 ---------- */
@@ -321,7 +382,7 @@ function frame(tabKey, {filtersHTML, chartsHTML, listCap, legendHTML='', mapCap}
     <section class="card"><h3>목록</h3><p class="cap">${listCap}</p><div class="list" id="list" role="listbox" aria-label="목록"></div></section>
     <section><div class="charts">
       <div class="card wide"><h3>위치</h3><p class="cap">${mapCap} · 끌어서 이동, 휠로 확대, 점을 누르면 상세</p>
-        <div class="mapwrap"><canvas class="map" id="map" aria-label="점 지도"></canvas><div class="maptools"><button id="mapReset" type="button">전체 보기</button></div></div>
+        <div class="mapwrap"><canvas class="map" id="map" aria-label="점 지도"></canvas><div class="maptools"><button id="mapReset" type="button">전체 보기</button></div><p class="mapnote cap"></p></div>
         <div class="legend">${legendHTML}</div></div>
       ${chartsHTML}</div></section>
     <section class="card detail" id="detail" aria-live="polite"><p class="empty">목록이나 지도에서 하나를 고르면 상세가 여기에 나옵니다.</p></section>
@@ -348,7 +409,7 @@ function roadTab(D){
       <div class="card wide"><h3>시도별 코스 수</h3><p class="cap">시작·종료 지점 주소의 시도. 막대를 누르면 그 시도로 거릅니다</p><div id="c3"></div></div>`,
     listCap:'코스 1,353개 (rdfs:label)', mapCap:'시작·종료 지점 좌표 (schema:geo)',
     legendHTML:`<span><i style="background:var(--s1)"></i>좌표 확정</span><span><i style="background:var(--s2)"></i>참고(기준주소 기준)</span><span><i style="background:var(--s3)"></i>근사</span>`});
-  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.r.name)}</b><br>${p.role} · ${esc(p.pl.name)}<br>좌표 ${GEO_LABEL[p.pl.geo]||'-'}`,e.clientX,e.clientY), onClick:p=>pick(p.r.id)});
+  const map=MapView($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.r.name)}</b><br>${p.role} · ${esc(p.pl.name)}<br>좌표 ${GEO_LABEL[p.pl.geo]||'-'}`,e.clientX,e.clientY), onClick:p=>pick(p.r.id)});
   $('#mapReset').onclick=()=>map.reset();
   const col=g=>g==='reference'?css('--s2'):g==='approximate'?css('--s3'):css('--s1');
   function filtered(){ const q=S.q.trim().toLowerCase(); return roads.filter(r=>(!S.sido||r.sido===S.sido) && (!q || (r.name+' '+r.route+' '+(r.start?.name||'')+' '+(r.end?.name||'')).toLowerCase().includes(q))); }
@@ -381,7 +442,7 @@ function parkTab(D){
       <div class="card wide"><h3>시도별 공원 수</h3><p class="cap">지번·도로명 주소의 시도. 막대를 누르면 그 시도로 거릅니다</p><div id="c3"></div></div>`,
     listCap:'공원 18,558곳 (schema:name)', mapCap:'공원 대표좌표 (schema:latitude·longitude)',
     legendHTML:`<span><i style="background:var(--s1)"></i>어린이공원</span><span><i style="background:var(--s2)"></i>근린공원</span><span><i style="background:var(--s3)"></i>소공원</span><span><i style="background:var(--other)"></i>그 밖의 구분</span>`});
-  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.p.name)}</b><br>${esc(p.p.type)} · ${esc(short(p.p.sido))}`,e.clientX,e.clientY), onClick:p=>pick(p.p.key)});
+  const map=MapView($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.p.name)}</b><br>${esc(p.p.type)} · ${esc(short(p.p.sido))}`,e.clientX,e.clientY), onClick:p=>pick(p.p.key)});
   $('#mapReset').onclick=()=>map.reset();
   const col=t=>t===TOP[0]?css('--s1'):t===TOP[1]?css('--s2'):t===TOP[2]?css('--s3'):css('--other');
   function filtered(){ const q=S.q.trim().toLowerCase(); return P.filter(p=>(!S.sido||p.sido===S.sido)&&(!S.type||p.type===S.type)&&(!q||(p.name+' '+p.addr).toLowerCase().includes(q))); }
@@ -413,7 +474,7 @@ function bikeTab(D){
       <div class="card wide"><h3>시도별 자전거도로 수</h3><p class="cap">schema:addressRegion. 막대를 누르면 그 시도로 거릅니다</p><div id="c3"></div></div>`,
     listCap:'자전거도로 13,295개 (schema:name)', mapCap:'기점·종점 좌표 (wgs84:lat·long, 원본 CSV 기점·종점 칸 기준)',
     legendHTML:`<span><i style="background:var(--s1)"></i>기점</span><span><i style="background:var(--s2)"></i>종점</span>`});
-  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.b.name)}</b><br>${p.role} · ${esc(short(p.b.sido))} ${esc(p.b.sigungu)}`,e.clientX,e.clientY), onClick:p=>pick(p.b.key)});
+  const map=MapView($('#map'),{onHover:(p,e)=>showTip(`<b>${esc(p.b.name)}</b><br>${p.role} · ${esc(short(p.b.sido))} ${esc(p.b.sigungu)}`,e.clientX,e.clientY), onClick:p=>pick(p.b.key)});
   $('#mapReset').onclick=()=>map.reset();
   function filtered(){ const q=S.q.trim().toLowerCase(); return B.filter(b=>(!S.sido||b.sido===S.sido)&&(!q||(b.name+' '+b.sAddr+' '+b.eAddr+' '+b.sigungu).toLowerCase().includes(q))); }
   function update(){ const it=filtered(); $('#count').textContent=`${fmt(it.length)} / ${fmt(B.length)} 도로`;
@@ -549,7 +610,7 @@ function connectTab(D){
   <tr><td>K-3</td><td>공원 → 기상 격자</td><td><code>geo:sfWithin</code></td><td>공원 대표좌표 → 단기예보 격자(5km)</td><td>${OK('확정')}</td><td class="n">${fmt(L.K3_park_grid.linked)}</td></tr>
   <tr><td>K-4</td><td>자전거 끝점 → 기상 격자</td><td><code>geo:sfWithin</code></td><td>기점·종점 좌표 각각 → 격자</td><td>${OK('확정')}</td><td class="n">${fmt(bikeEp)}</td></tr>
   <tr><td>K-5</td><td>자전거 끝점 → 공원</td><td><code>ko:nearbyPlace</code></td><td>공원 대표점까지 직선 250m 이내 전부, 거리(m) 기록</td><td>${DIST('거리 기준')}</td><td class="n">${fmt(L.K5_bicycle_park.links)}</td></tr>
-  <tr><td>기상</td><td>예보 → 격자</td><td><code>dcterms:spatial</code></td><td>${D.wxStatus.mode==='live'?'GitHub Actions가 받은 예보':'기상 JSON-LD'} (격자 ${WX.size}개)</td><td>${OK('확정')}</td><td class="n">${fmt(D.F.length)}묶음</td></tr>
+  <tr><td>기상</td><td>예보 → 격자</td><td><code>dcterms:spatial</code></td><td>${D.wxStatus.mode==='live'?'GitHub Actions가 받은 예보':'기상 JSON-LD'} (격자 ${WX.size}개)</td><td>${OK('확정')}</td><td class="n">${fmt(D.F.length)}시각</td></tr>
   <tr><td>미연결</td><td colspan="3">${D.noRoad?'':`길 지점 ${fmt(nEp)}곳 중 공원 없음 ${fmt(nEp-nK1-nHeld)} · `}자전거 끝점 ${fmt(bikeEp)}개 중 250m 안 공원 없음 ${fmt(bikeEp-bikeEpPark)}</td><td>${NONE('미연결')}</td><td class="n"></td></tr>
   </tbody></table></section>
   <div class="filters"><select id="kind" aria-label="출발 데이터">${D.noRoad?'':'<option value="road">길 코스에서 출발</option>'}<option value="bike">자전거도로에서 출발</option><option value="park">공원에서 출발</option><option value="grid">기상 격자에서 출발</option></select>
@@ -561,11 +622,11 @@ function connectTab(D){
   <div class="layout">
     <section class="card"><h3>목록</h3><p class="cap" id="listCap"></p><div class="list" id="list" role="listbox" aria-label="목록"></div></section>
     <section class="card"><h3>연결 지도</h3><p class="cap">고른 항목과 연결된 대상만 진하게 그립니다. 회색 점은 다른 공원이고, 점을 누르면 그 항목에서 다시 출발합니다</p>
-      <div class="mapwrap"><canvas class="map" id="map" style="height:520px" aria-label="연결 지도"></canvas><div class="maptools"><button id="mapReset" type="button">전체 보기</button></div></div>
+      <div class="mapwrap"><canvas class="map" id="map" style="height:520px" aria-label="연결 지도"></canvas><div class="maptools"><button id="mapReset" type="button">전체 보기</button></div><p class="mapnote cap"></p></div>
       <div class="legend">${D.noRoad?'':'<span><i style="background:var(--s1)"></i>길 지점</span>'}<span><i style="background:var(--s2)"></i>공원</span><span><i style="background:var(--s3)"></i>자전거 끝점</span><span><i style="background:var(--other)"></i>다른 공원</span><span><b class="lgline"></b>확정·거리 기준</span><span><b class="lgline dash"></b>후보</span><span><b class="lgcell"></b>기상 격자(5km)</span></div></section>
     <section class="card detail chain" id="detail" aria-live="polite"></section>
   </div>`;
-  const map=DotMap($('#map'),{onHover:(p,e)=>showTip(p.tip,e.clientX,e.clientY), onClick:p=>{ if(p.go) go(p.go); }});
+  const map=MapView($('#map'),{onHover:(p,e)=>showTip(p.tip,e.clientX,e.clientY), onClick:p=>{ if(p.go) go(p.go); }});
   $('#mapReset').onclick=()=>map.reset();
   const inWX=c=>c&&WX.has(c);
   const P=ci.P, B=ci.B, R=D.idx.roads, G=[...ci.grids.values()].sort((a,b)=>(inWX(b.code)-inWX(a.code))||((b.road.length+b.park.length+b.bike.length)-(a.road.length+a.park.length+a.bike.length)));

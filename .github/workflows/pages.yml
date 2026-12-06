@@ -32,6 +32,11 @@ jobs:
         run: python3 scripts/weather_status.py "${{ steps.weather.outcome }}"
       - name: Check weather JSON-LD
         run: python3 -m json.tool site/data/weather.jsonld > /dev/null
+      - name: Write Kakao map key
+        # 카카오맵 JavaScript 키는 저장소 변수(vars.KAKAO_JS_KEY)에서 배포본에만 넣는다. 없으면 화면이 배경 없는 점 지도로 바뀐다.
+        env:
+          KAKAO_JS_KEY: ${{ vars.KAKAO_JS_KEY }}
+        run: python3 -c "import json,os; open('site/kakao_key.js','w').write('window.RS_KAKAO_KEY='+json.dumps(os.environ.get('KAKAO_JS_KEY','').strip())+';')"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

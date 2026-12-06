@@ -38,6 +38,15 @@
 
 격자를 바꾸려면 `python scripts/select_grids.py --per 2 --add 60-127 55-91`처럼 다시 만들고 올립니다. 격자 하나당 발표마다 API를 1~2번 부르므로, 늘리기 전에 공공데이터포털의 일일 호출 한도를 확인합니다.
 
+## 카카오맵 배경 지도
+
+git 배포판의 지도는 카카오맵 위에 점·연결선·격자 칸을 겹쳐 그립니다. 카카오맵을 불러오지 못하면(키 없음, 도메인 미등록, 인터넷 문제) 배경 없는 점 지도로 그리고, 지도 아래에 그 이유를 표시합니다. 테스트판은 항상 점 지도입니다.
+
+1. [Kakao Developers](https://developers.kakao.com)에서 앱의 JavaScript 키를 확인하고, 그 앱의 카카오맵 사용 설정을 켭니다.
+2. JavaScript 키의 'JavaScript SDK 도메인'에 `https://nuclear0326.github.io`를 등록합니다.
+3. 저장소 Settings → Secrets and variables → Actions → Variables에 `KAKAO_JS_KEY`로 JavaScript 키를 넣습니다. JavaScript 키는 웹페이지에 보이는 키라 Secret이 아니라 Variable로 둡니다(등록한 도메인에서만 동작).
+4. Actions에서 다시 실행하면 배포본에 `site/kakao_key.js`가 만들어집니다. 저장소에는 키를 넣지 않습니다.
+
 ## 화면 다시 만들기
 
 JSON-LD를 다시 만들었을 때만 필요합니다. `<연결_v1>`은 연결 작업 폴더(`RUN_SENSE_연결_v1`, `code/rdfio.py`를 씀)입니다.

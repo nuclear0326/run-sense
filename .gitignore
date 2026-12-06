@@ -1,5 +1,7 @@
 # 테스트판: 길정보(카카오 좌표 기반)까지 넣은 전체 데이터라 올리지 않는다
 test/
+# 카카오맵 키 파일은 배포할 때 Actions가 만든다(로컬 시험용으로 만든 것도 올리지 않음)
+site/kakao_key.js
 # API 키·비밀값은 절대 올리지 않는다(기상청 키는 Actions Secret으로만)
 *api*.txt
 *_key*.txt
