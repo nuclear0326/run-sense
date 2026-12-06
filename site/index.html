@@ -179,20 +179,24 @@ footer ul{margin:0;padding-left:18px}
 
 <script type="application/json" id="rs-index"></script>
 <script type="application/ld+json" id="rs-weather"></script>
+<script type="application/ld+json" id="rs-score"></script>
 <script>
 'use strict';
 /* ---------- 데이터 읽기: 테스트판은 내장 블록, git 배포판은 fetch ---------- */
 async function loadData(){
   const emb = document.getElementById('rs-index');
   if (emb && emb.textContent.trim().startsWith('{')) {
-    return {idx: JSON.parse(emb.textContent), wx: JSON.parse(document.getElementById('rs-weather').textContent), wxStatus:{mode:'sample'}};
+    const sc = document.getElementById('rs-score'), sct = sc ? sc.textContent.trim() : '';
+    return {idx: JSON.parse(emb.textContent), wx: JSON.parse(document.getElementById('rs-weather').textContent), wxStatus:{mode:'sample'}, score: sct.startsWith('{') ? JSON.parse(sct) : null};
   }
   const idx = await fetch('./data/index.json').then(r=>r.json());
   let wx = {'@graph':[]}, st = null;
   try { wx = await fetch('./data/weather.jsonld', {cache:'no-cache'}).then(r=>r.json()); } catch(e) {}
   try { st = await fetch('./data/weather_status.json', {cache:'no-cache'}).then(r=>r.json()); } catch(e) {}
   const mode = !st ? 'sample' : st.outcome==='success' ? 'live' : st.outcome==='sample' ? 'sample' : 'failed';
-  return {idx, wx, wxStatus:{mode, at:st&&st.at}};
+  let score = null;
+  try { score = await fetch('./data/score.jsonld', {cache:'no-cache'}).then(r=>r.ok?r.json():null); } catch(e) {}
+  return {idx, wx, wxStatus:{mode, at:st&&st.at}, score};
 }
 const $ = (s, el=document) => el.querySelector(s);
 const fmt = n => n==null ? '–' : Number(n).toLocaleString('ko-KR');
@@ -833,6 +837,16 @@ function wxVals(f){ const n=k=>wxNum(f.items[k]), c=k=>{const r=f.items[k]?.raw;
   return {TMP:n('TMP'),POP:n('POP'),WSD:n('WSD'),REH:n('REH'),SKY:c('SKY'),PTY:c('PTY'),hour:+f.valid.slice(11,13)}; }
 const SCEN=[['맑음 15℃ 바람 2m/s 낮',{TMP:15,POP:0,WSD:2,REH:50,SKY:1,PTY:0,hour:12},[85,100]],['비 15℃',{TMP:15,POP:80,WSD:3,REH:90,SKY:4,PTY:1,hour:12},[0,30]],
   ['맑음 −5℃ 강풍(12m/s)',{TMP:-5,POP:0,WSD:12,REH:40,SKY:1,PTY:0,hour:12},[0,40]],['흐림 22℃ 습도 90%',{TMP:22,POP:30,WSD:2,REH:90,SKY:4,PTY:0,hour:12},[50,70]]];
+/* 저장된 점수 JSON-LD(score.jsonld): GitHub Actions가 예보를 받을 때 scripts/score_jsonld.py로 같은 식을 계산해 저장한다.
+   화면은 가중치 처음값·목표 5km로 자기 계산과 하나하나 비교한다(저장값은 소수 둘째 자리 반올림). */
+function storedScores(D){ if(D._sj!==undefined) return D._sj; const g=(D.score&&D.score['@graph'])||[];
+  const prof=g.find(n=>n['@type']==='ScoreProfile'), ds=g.find(n=>n['@type']==='dcterms:Dataset'), m=new Map();
+  g.filter(n=>n['@type']==='RunScore').forEach(n=>m.set(n.scoreOf+'|'+n.valid,{id:n['@id'],v:+n.score,f:n.basedOnForecast}));
+  if(!m.size) return D._sj=null;
+  const fx=new Map(D.F.map(f=>[f.id,f])), rx=new Map(D.idx.roads.map(r=>[r.id,r])); let ok=0, miss=0, maxd=0;
+  m.forEach((x,k)=>{ const f=fx.get(x.f), r=rx.get(k.split('|')[0]); if(!f||!r){ miss++; return; }
+    const d=Math.abs(runScore({...wxVals(f),km:r.km},SC_W0,5).score-x.v); maxd=Math.max(maxd,d); if(d<=0.0051) ok++; });
+  return D._sj={m, n:m.size, ok, miss, maxd, created:ds&&ds['dcterms:created']?ds['dcterms:created']['@value']:'', issued:(ds&&ds['ko:forecastIssued'])||[], prof}; }
 function scoreTab(D){
   const G=wxGroups(D), W={...SC_W0}; let target=5;
   if(!D.idx.roads.length){ $('#main').innerHTML=`<section class="card"><h3>러닝 점수</h3><p class="cap">점수는 (길 코스, 예보 시각)마다 계산합니다. 이 판에는 길정보가 없어 계산할 코스가 없습니다.</p></section>`; return; }
@@ -851,6 +865,7 @@ function scoreTab(D){
       <div class="card wide"><h3>요인별 기여도</h3><p class="cap" id="ccap">고른 코스의 점수를 변수별로 나눈 값(점)</p><div id="contrib"></div></div>
       <div class="card wide"><h3>시각별 점수</h3><p class="cap">고른 코스의 같은 발표본 안 예보 시각별 점수</p><div id="series"></div></div>
       <div class="card wide"><h3>기준 시나리오 확인</h3><p class="cap">가중치를 바꿀 때마다 방향 문서 7.4의 네 가지 가상 입력이 기대 범위에 드는지 확인합니다</p><div id="scen"></div></div>
+      <div class="card wide"><h3>저장된 점수 (score.jsonld)</h3><p class="cap">예보를 받을 때 같은 식으로 계산해 JSON-LD로 저장한 점수입니다. 기준: 가중치 처음값 · 목표 거리 5km</p><div id="sj"></div></div>
     </div></section>
     <section class="card detail" id="detail"></section></div>
   <section class="card" style="margin-top:12px"><h3>점수 산정 규칙</h3><p class="cap">로지스틱 함수 기반 변수별 점수 + 가중합 러닝 지수. 정답 라벨로 가중치를 학습한 로지스틱 회귀가 아니며, 가중치는 시나리오 테스트로 정했습니다.</p>
@@ -869,6 +884,10 @@ function scoreTab(D){
     if(!S.sel||!R.some(x=>x.r.id===S.sel)) S.sel=R[0]?.r.id;
     renderList(R, x=>`${Math.round(x.res.score)}점 · ${x.r.name}`, x=>`${short(x.r.sido||'')} · ${x.r.km??'–'}km · ${esc(x.f.items.TMP?.text||'–')} ${esc(x.f.items.SKY?.text||'')}${x.v.PTY?' · '+esc(x.f.items.PTY?.text||''):''}`, k=>{S.sel=k; detail(R);}, S.sel, x=>x.r.id);
     $('#scen').innerHTML=`<table class="ktab"><thead><tr><th>가상 입력</th><th style="text-align:right">점수</th><th>기대</th><th>결과</th></tr></thead><tbody>${SCEN.map(([n,v,[lo,hi]])=>{const sc=runScore({...v,km:target},W,target).score; const ok=sc>=lo&&sc<=hi; return `<tr><td>${n}</td><td class="n">${sc.toFixed(1)}</td><td>${lo===0?hi+'점 이하':hi===100?lo+'점 이상':lo+'~'+hi+'점'}</td><td><span class="badge ${ok?'ok':'cand'}">${ok?'통과':'벗어남'}</span></td></tr>`;}).join('')}</tbody></table>`;
+    const J=storedScores(D), def=target===5&&Object.keys(SC_W0).every(k=>Math.abs(W[k]-SC_W0[k])<1e-9);
+    $('#sj').innerHTML=!J?'<p class="empty">이 판에는 저장된 점수 파일이 없습니다. 화면에서 계산한 점수만 보여 줍니다.</p>'
+      :`<dl>${dd('점수 노드',fmt(J.n)+'개 (ko:RunScore · 코스 × 예보 시각)')}${dd('화면 계산과 비교',`<span class="badge ${J.ok===J.n?'ok':'cand'}">${fmt(J.ok)} / ${fmt(J.n)} 일치</span> <span class="cap">최대 차이 ${J.maxd.toFixed(4)}점${J.miss?` · 예보나 코스를 못 찾음 ${fmt(J.miss)}`:''}</span>`)}${dd('예보 발표',esc(J.issued.map(s=>s.replace('T',' ').slice(0,16)).join(', ')))}${dd('계산 시각',esc(J.created.replace('T',' ').slice(0,16)))}</dl>
+        <p class="cap">${def?'지금 화면은 저장 기준과 같은 설정이라, 순위의 점수가 저장값과 같습니다.':'가중치나 목표 거리를 바꿔 화면 점수가 저장값과 다릅니다. 저장값은 바뀌지 않습니다.'}</p>`;
     detail(R); }
   function detail(R){ const x=R.find(y=>y.r.id===S.sel); if(!x){ $('#detail').innerHTML='<p class="empty">이 시각에 점수를 낼 코스가 없습니다.</p>'; $('#contrib').innerHTML=''; $('#series').innerHTML=''; return; }
     const res=x.res, rows=res.ks.map(k=>({key:k,label:SC_NAME[k],n:Math.round(res.contrib[k]*10)/10}));
@@ -876,7 +895,7 @@ function scoreTab(D){
     $('#ccap').textContent=`${x.r.name}: 기상 가중합 ${Math.round(res.base*100)}점 × 관문 ${(res.f.rain*res.f.cold*res.f.wind).toFixed(2)} × 시간 ${res.f.hf} × 거리 ${res.f.df.toFixed(2)} = ${res.score.toFixed(1)}점`;
     timeChart($('#series'), x.F.map(f=>{ const r=runScore({...wxVals(f),km:x.r.km},W,target); return {label:wxT(f.valid), full:f.valid.replace('T',' ').slice(0,16), v:Math.round(r.score*10)/10, text:r.score.toFixed(1)+'점'}; }), {unit:'점', lo:0, hi:100, title:'시각별 점수'});
     $('#detail').innerHTML=`<h3>${esc(x.r.name)}</h3><p class="cap">${esc(x.r.sido)} · ${x.r.km??'–'}km</p><dl>${dd('점수','<b>'+res.score.toFixed(1)+'점</b>')}${dd('예보 시각',esc(x.f.valid.replace('T',' ').slice(0,16))+' (발표 '+esc(x.f.issued.replace('T',' ').slice(5,16))+')')}${dd('격자',esc(x.r.start.grid)+' (출발 지점 기준)')}
-      ${Object.keys(SC_NAME).map(k=>dd(SC_NAME[k], esc(x.f.items[k]?.text||'값 없음')+(res.s[k]!=null?` <span class="cap">→ ${res.s[k].toFixed(2)}</span>`:''))).join('')}${dd('강수형태',esc(x.f.items.PTY?.text||'–'))}</dl>
+      ${Object.keys(SC_NAME).map(k=>dd(SC_NAME[k], esc(x.f.items[k]?.text||'값 없음')+(res.s[k]!=null?` <span class="cap">→ ${res.s[k].toFixed(2)}</span>`:''))).join('')}${dd('강수형태',esc(x.f.items.PTY?.text||'–'))}${(()=>{ const J=storedScores(D), s=J&&J.m.get(x.r.id+'|'+x.f.valid); return s?dd('저장된 점수',`${s.v.toFixed(2)}점 <span class="cap">(가중치 처음값 · 5km)</span><br><code>${esc(s.id)}</code>`):''; })()}</dl>
       <button class="gobtn" type="button" id="goConn">연결 따라가기</button>`;
     $('#goConn').onclick=()=>openConnect(D,'road',x.r.id);
     document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===S.sel)); }

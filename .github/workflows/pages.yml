@@ -32,6 +32,11 @@ jobs:
         run: python3 scripts/weather_status.py "${{ steps.weather.outcome }}"
       - name: Check weather JSON-LD
         run: python3 -m json.tool site/data/weather.jsonld > /dev/null
+      - name: Compute running scores
+        # 받은 예보로 코스별·시각별 러닝 점수를 계산해 site/data/score.jsonld로 저장한다(웹 화면과 같은 식, 가중치 처음값·목표 5km).
+        # 실패해도 배포는 계속한다. 이때 화면의 '저장된 점수' 칸에 예보와 맞지 않는 개수가 표시된다.
+        continue-on-error: true
+        run: python3 scripts/score_jsonld.py && python3 -m json.tool site/data/score.jsonld > /dev/null
       - name: Write Kakao map key
         # 카카오맵 JavaScript 키는 저장소 변수(vars.KAKAO_JS_KEY)에서 배포본에만 넣는다. 없으면 화면이 배경 없는 점 지도로 바뀐다.
         env:

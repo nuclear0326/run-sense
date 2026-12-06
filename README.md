@@ -4,6 +4,7 @@
 
 - 웹: GitHub Pages 주소(설정 후 `https://<계정>.github.io/run-sense/`)
 - 기상 예보는 GitHub Actions가 3시간마다 기상청 API에서 받아 JSON-LD로 바꿔 배포합니다.
+- 같은 때에 코스별·예보 시각별 러닝 점수도 계산해 JSON-LD(`site/data/score.jsonld`)로 함께 배포합니다.
 
 ## 폴더 구조
 
@@ -14,10 +15,12 @@
 | `site/data/index.json` | JSON-LD에서 화면에 필요한 값만 뽑은 인덱스 |
 | `site/offline.html` | API 없는 판: 데이터를 내장한 HTML 한 파일(카카오맵·실시간 예보를 부르지 않음, 기상은 팀 샘플). 내려받아 인터넷 없이도 열림 |
 | `site/data/weather.jsonld` | 기상 예보 JSON-LD. 저장소에는 팀 샘플이 들어 있고, 배포할 때 Actions가 최신 예보로 바꾼다 |
+| `site/data/score.jsonld` | 러닝 점수 JSON-LD(`ko:RunScore` = 길 코스 × 예보 시각). 저장소에는 팀 샘플로 계산한 값이 있고, 배포할 때 Actions가 최신 예보로 다시 계산한다 |
 | `site/data/weather_status.json` | 예보 갱신 결과(화면의 '자동 갱신 / 갱신 실패 / 샘플' 표시) |
 | `config/grids.json` | 예보를 미리 받을 격자 목록. 근거는 `config/grids_reason.csv` |
 | `scripts/weather_core.py`, `scripts/update_weather.py` | 기상청 단기예보 API → JSON-LD (팀 기상 코드 그대로) |
 | `scripts/weather_status.py` | 예보 갱신 결과 기록 |
+| `scripts/score_jsonld.py` | 예보 + 화면 인덱스 → 러닝 점수 JSON-LD (웹 화면과 같은 식) |
 | `scripts/select_grids.py` | 예보 격자 고르기 (시도마다 공원+자전거 끝점이 많은 격자 2개 + 직접 추가) |
 | `scripts/build_index.py` | JSON-LD → 화면 인덱스 |
 | `scripts/build_site.py` | `src/template.html` → `site/index.html` |
@@ -41,6 +44,13 @@
 
 격자를 바꾸려면 `python scripts/select_grids.py --per 2 --add 60-127 55-91`처럼 다시 만들고 올립니다. 격자 하나당 발표마다 API를 1~2번 부르므로, 늘리기 전에 공공데이터포털의 일일 호출 한도를 확인합니다.
 
+## 러닝 점수 JSON-LD
+
+- 점수 = 관문 × 시간계수 × 거리계수 × (Σ wᵢ·sᵢ / Σ wᵢ) × 100. 변수 점수는 로지스틱(시그모이드) 함수이고, 가중치(기온 .25 · 강수확률 .2 · 풍속 .1 · 습도 .3 · 하늘상태 .15)는 시나리오 테스트로 정한 값입니다. 학습한 값이 아닙니다.
+- 대상은 출발 지점의 기상 격자에 예보가 있는 길 코스이고, 격자마다 가장 최근 발표본을 씁니다. 저장값의 기준은 가중치 처음값과 목표 거리 5km입니다.
+- 점수 노드마다 코스(`ko:scoreOf`), 근거 예보(`ko:basedOnForecast`), 격자(`dcterms:spatial`), 예보 시각, 기상 가중합·관문·시간·거리 계수를 함께 적어, 점수가 어떻게 나왔는지 따라갈 수 있습니다. 규칙은 `id:score-profile/run-v1` 노드에 있습니다.
+- 웹의 '러닝 점수' 탭은 이 파일을 읽어 화면 계산과 하나하나 비교하고, 일치한 개수를 보여 줍니다.
+
 ## 카카오맵 배경 지도
 
 git 배포판의 지도는 카카오맵 위에 점·연결선·격자 칸을 겹쳐 그립니다. 카카오맵을 불러오지 못하면(키 없음, 도메인 미등록, 인터넷 문제) 배경 없는 점 지도로 그리고, 지도 아래에 그 이유를 표시합니다. 테스트판은 항상 점 지도입니다.
@@ -56,6 +66,7 @@ JSON-LD를 다시 만들었을 때만 필요합니다. `<연결_v1>`은 연결 �
 
 ```
 python scripts/build_index.py <연결_v1> site/data/index.json            # 웹 인덱스
+python scripts/score_jsonld.py                                           # 러닝 점수 JSON-LD
 python scripts/build_site.py                                             # site/index.html
 python scripts/build_test.py site/data/index.json data/기상예보_샘플.jsonld   # 테스트판(인터넷 없이 여는 파일)
 ```
