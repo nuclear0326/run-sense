@@ -139,7 +139,7 @@ idx = {
              'sha256': {k: man[k]['sha256'][:12] for k in ('links_v1.jsonld', 'park_link_v1.jsonld', 'bike_link_v1.jsonld')},
              'triples': {'road': ROAD_TRIPLES, 'park': off['parse']['park_link_v1']['turtle_triples'],
                          'bike': off['parse']['bike_link_v1']['turtle_triples'], 'links': linfo['triples']},
-             'official_check': off['all_passed'], 'official_scope': 'v7 판(카카오 좌표 길정보)에서 통과, v8 판은 재실행 전', 'self_check': True, 'links': linfo,
+             'official_check': off['all_passed'], 'official_version': 'v8' if 'roadtour_all_v8' in off['parse'] else 'v7', 'self_check': True, 'links': linfo,
              'park_cols': ['key', 'name', 'type', 'sido', 'lat', 'lon', 'area', 'grid', 'addr', 'mgr', 'facility_kinds'],
              'bike_cols': ['key', 'name', 'sido', 'sigungu', 'sLat', 'sLon', 'eLat', 'eLon', 'straight_m_calc', 'gridS', 'gridE', 'dept', 'sAddr', 'eAddr', 'nearS', 'nearE']},
     'roads': roads, 'parks': parks, 'bikes': bikes,
