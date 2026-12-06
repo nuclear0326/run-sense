@@ -2,7 +2,7 @@
 
 길·도시공원·자전거도로·기상청 단기예보 데이터를 JSON-LD로 정제하고 서로 연결한 뒤, 웹에서 데이터별로 보고 연결을 따라가 볼 수 있게 만든 과제 저장소입니다.
 
-- 웹: GitHub Pages 주소(설정 후 `https://<계정>.github.io/run-sense/`)
+- 웹: https://nuclear0326.github.io/run-sense/ (API 없이 여는 판: https://nuclear0326.github.io/run-sense/offline.html)
 - 기상 예보는 GitHub Actions가 3시간마다 기상청 API에서 받아 JSON-LD로 바꿔 배포합니다.
 - 같은 때에 코스별·예보 시각별 러닝 점수도 계산해 JSON-LD(`site/data/score.jsonld`)로 함께 배포합니다.
 

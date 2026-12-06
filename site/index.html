@@ -334,7 +334,7 @@ const basemapPref=()=>{ try{ return localStorage.getItem('runsense-basemap')||'k
 function loadScript(src){ return new Promise(res=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.appendChild(s); }); }
 function loadKakao(){ if(KAKAO.p) return KAKAO.p;
   KAKAO.p=(async()=>{ if(window.RS_NO_API){ KAKAO.state='noapi'; return false; } if(!/^https?:$/.test(location.protocol)){ KAKAO.state='offline'; return false; }
-    if(!(await loadScript('./kakao_key.js')) || !window.RS_KAKAO_KEY){ KAKAO.state='nokey'; return false; }
+    if(!(await loadScript('./kakao_key.js?v='+Date.now())) || !window.RS_KAKAO_KEY){ KAKAO.state='nokey'; return false; }
     const sdk=window.RS_KAKAO_SDK||`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.RS_KAKAO_KEY)}&autoload=false`;
     const ok=await Promise.race([loadScript(sdk), new Promise(r=>setTimeout(()=>r(false),8000))]);
     if(!ok || !window.kakao || !kakao.maps){ KAKAO.state='fail'; return false; }
@@ -343,8 +343,15 @@ function loadKakao(){ if(KAKAO.p) return KAKAO.p;
 /* 카카오맵을 밑에 깔고 같은 canvas를 위에 겹친다. 이동·확대는 카카오맵이 하고, canvas는 지도 좌표로 다시 그린다 */
 function KakaoLayer(canvas, {onHover, onClick}){
   const wrap=canvas.parentElement, div=document.createElement('div'); div.className='kmap'; div.style.height=canvas.getBoundingClientRect().height+'px'; wrap.insertBefore(div, canvas); wrap.classList.add('on-kakao');
-  const map=new kakao.maps.Map(div,{center:new kakao.maps.LatLng(36.2,127.9), level:13});
+  const map=new kakao.maps.Map(div,{center:new kakao.maps.LatLng(36.2,127.9), level:13, disableDoubleClickZoom:true});
   map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+  /* 휠 확대는 카카오 기본 애니메이션 대신 직접 한 단계씩, 애니메이션 없이 바꾼다. 그래야 점이 지도와 같은 프레임에 다시 그려진다.
+     capture 단계에서 가로채므로 카카오의 휠 확대는 동작하지 않고, 모바일 손가락 확대는 그대로 쓸 수 있다 */
+  let wheelAt=0, quiet=false;
+  div.addEventListener('wheel',e=>{ e.preventDefault(); e.stopPropagation(); const now=performance.now(); if(now-wheelAt<120) return; wheelAt=now;
+    const l=map.getLevel()+(e.deltaY<0?-1:1); if(l<1||l>14) return;
+    const r=div.getBoundingClientRect(), anchor=map.getProjection().coordsFromContainerPoint(new kakao.maps.Point(e.clientX-r.left, e.clientY-r.top));
+    quiet=true; map.setLevel(l,{anchor, animate:false}); quiet=false; draw(); },{passive:false, capture:true});
   const ctx=canvas.getContext('2d'), st={pts:[],lines:[],polys:[],hit:new Map(),sel:null};
   const proj=(lon,lat)=>{ const p=map.getProjection().containerPointFromCoords(new kakao.maps.LatLng(lat,lon)); return [p.x,p.y]; };
   const radOf=()=>{ const l=map.getLevel(); return l>=12?1.6:l>=10?2.2:l>=7?3:4; };
@@ -355,6 +362,9 @@ function KakaoLayer(canvas, {onHover, onClick}){
     for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ for(const [x,y,p] of st.hit.get((cx+i)+','+(cy+j))||[]){ const d=(x-mx)**2+(y-my)**2; if(d<bd){bd=d;best=p;} } } return best; }
   const at=e=>{ const p=map.getProjection().containerPointFromCoords(e.latLng); return [p.x,p.y]; };
   kakao.maps.event.addListener(map,'bounds_changed',req); kakao.maps.event.addListener(map,'zoom_changed',req);
+  /* 확대 버튼·모바일 손가락 확대처럼 카카오가 애니메이션으로 확대할 때는, 애니메이션 동안 점을 숨겼다가 끝나면(idle) 새 위치에 다시 보인다 */
+  kakao.maps.event.addListener(map,'zoom_start',()=>{ if(!quiet) canvas.style.opacity='0'; });
+  kakao.maps.event.addListener(map,'idle',()=>{ draw(); canvas.style.opacity=''; });
   kakao.maps.event.addListener(map,'mousemove',e=>{ const [x,y]=at(e), p=nearest(x,y), r=div.getBoundingClientRect(); map.setCursor(p?'pointer':''); if(p) onHover(p,{clientX:r.left+x, clientY:r.top+y}); else hideTip(); });
   kakao.maps.event.addListener(map,'click',e=>{ const [x,y]=at(e), p=nearest(x,y); if(p){ hideTip(); onClick(p); } });
   div.addEventListener('mouseleave',hideTip);
